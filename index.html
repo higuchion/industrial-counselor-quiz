@@ -34,16 +34,18 @@ textarea{width:100%;min-height:76px;resize:vertical}
 .list{display:grid;gap:8px}.item{border:1px solid var(--line);border-radius:12px;padding:12px}.item p{margin:5px 0;font-size:14px;line-height:1.6}
 footer{margin-top:18px;text-align:center}
 @media(max-width:420px){main{padding:14px 12px 36px}.question{font-size:17px;min-height:130px}.panel,.card{padding:15px}}
-body{background:#f1f6f5;color:#183833}header{margin:10px 0 18px}header:before{content:"○×";background:#106c58;color:white;padding:8px;border-radius:12px;font-weight:bold}h1{flex:1;font-size:clamp(16px,4.7vw,21px)}.panel{border-color:#dae6e2;box-shadow:0 4px 18px #15433206}.stats{grid-template-columns:repeat(2,1fr)}#result .stats{grid-template-columns:repeat(3,1fr)}.stat{background:#f1f7f5}.stat span,.small,.muted,.field label,.kicker{color:#506763}.stat b{color:#106754}button,.btn{min-height:44px;touch-action:manipulation}button.green{background:#096b56}.controls>*{flex:auto;text-align:center}#scope{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#ecf2f0;padding:4px;border-radius:14px;margin:14px 0}#scope button{background:none;color:#38574e;padding:6px;font-size:14px}#scope button[aria-pressed=true]{background:white;color:#075947;box-shadow:0 2px 5px #2342}#exam{width:100%;margin-top:9px}#exam:disabled{opacity:.7}#timer{color:#a54229;font-weight:bold}.answer.yes{background:#ecfaf4}.answer.no{background:#fff3f0}.answer[aria-pressed=true]{outline:2px solid currentColor}.question{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}#sync{margin:2px 0 12px}#questionNumber{font-size:16px;font-weight:bold;color:#13584b}#wrongHistory{text-align:center}#reviewList details{margin:8px 0;padding:10px;background:#f4f7f6;line-height:1.7;font-size:14px}a{color:#075b77}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}#nav{display:flex;flex-wrap:wrap;gap:4px}#nav button{padding:6px;min-width:44px}#nav .flag{background:#fce1a0;color:#583900}#nav .empty{background:#edf0f3;color:#344}#nav button:focus{outline:2px solid teal}#storageStatus{margin:0!important}#totalLabel{font-size:13px}main{overflow-wrap:anywhere}select{font-size:16px}#quiz label{display:inline-block;padding:10px 0}body:has(#home.hidden) #manage,body:has(#home.hidden) footer,body:has(#home.hidden) #sync{display:none}</style>
+body{background:#f1f6f5;color:#183833}header{margin:10px 0 18px}header:before{content:"○×";background:#106c58;color:white;padding:8px;border-radius:12px;font-weight:bold}h1{flex:1;font-size:clamp(16px,4.7vw,21px)}.panel{border-color:#dae6e2;box-shadow:0 4px 18px #15433206}.stats{grid-template-columns:repeat(2,1fr)}#result .stats{grid-template-columns:repeat(3,1fr)}.stat{background:#f1f7f5}.stat span,.small,.muted,.field label,.kicker{color:#506763}.stat b{color:#106754}button,.btn{min-height:44px;touch-action:manipulation}button.green{background:#096b56}.controls>*{flex:auto;text-align:center}#scope{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#ecf2f0;padding:4px;border-radius:14px;margin:14px 0}#scope button{white-space:pre-line;line-height:1.6;background:none;color:#38574e;padding:6px;font-size:14px}#scope button[aria-pressed=true]{background:white;color:#075947;box-shadow:0 2px 5px #2342}#exam{width:100%;margin-top:9px}#exam:disabled{opacity:.7}#timer{color:#a54229;font-weight:bold}.answer.yes{background:#ecfaf4}.answer.no{background:#fff3f0}.answer[aria-pressed=true]{outline:2px solid currentColor}.question{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}#sync{margin:2px 0 12px}#questionNumber{font-size:16px;font-weight:bold;color:#13584b}#wrongHistory{text-align:center}#reviewList details{margin:8px 0;padding:10px;background:#f4f7f6;line-height:1.7;font-size:14px}a{color:#075b77}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}#nav{display:flex;flex-wrap:wrap;gap:4px}#nav button{padding:6px;min-width:44px}#nav .flag{background:#fce1a0;color:#583900}#nav .empty{background:#edf0f3;color:#344}#nav button:focus{outline:2px solid teal}#storageStatus{margin:0!important}#totalLabel{font-size:13px}main{overflow-wrap:anywhere}select{font-size:16px}#quiz label{display:inline-block;padding:10px 0}body:has(#home.hidden) #manage,body:has(#home.hidden) footer,body:has(#home.hidden) #sync{display:none}</style>
 </head>
 <body>
 <main>
-<header><h1>産業カウンセラー Quiz</h1><span class="tag">v0.7</span></header>
+<header><h1>産業カウンセラー Quiz</h1><span class="tag">v0.7.1</span></header>
 
 <div id="storageStatus" class="small" role="status" style="margin:-10px 0 14px">保存領域を確認中…</div>
 <div id="sync" role="status" class="small"></div><section id="home" class="panel">
  <div class="row"><b>学習メニュー</b><span class="muted" id="totalLabel"></span></div>
  <div id="scope"><button>AI予想</button><button>公式問題集</button><button>すべて</button></div>
+ <div id="localNote" class="hidden" style="padding:12px;background:#fff6de;border-radius:12px"><div class="small" id="localText"></div><button type="button" style="margin-top:8px" class="green" id="loadLocal">公式のExcelを読み込む</button></div>
+ <div class="field hidden" id="batchField"><label for="batch">予想問題の配信回</label><select id="batch"><option value="all">すべての回</option><option value="2">第２弾（51〜100）</option><option value="1">第１弾（1〜50）</option></select></div>
  <div class="field"><label for="category">出題する分野</label><select id="category"><option value="all">すべての分野</option></select></div>
  <div class="field"><label for="mode">出題範囲</label><select id="mode"><option value="all">すべての問題</option><option value="weak">過去に間違えた問題だけ</option><option value="unanswered">未回答の問題だけ</option><option value="last">直近の回答が不正解</option><option value="twice">累計２回以上の誤答</option><option value="below">正答率50％未満（回答済み）</option><option value="never">正解経験なし（回答済み）</option><option value="unsure">前回「自信なし」</option><option value="priority">苦手優先ランダム</option></select></div>
  <div class="field"><label for="questionLimit">1セットの問題数</label><select id="questionLimit"><option value="10">10問</option><option value="50">50問</option><option value="100">100問</option><option value="all">登録済みの全問題</option></select></div>
@@ -98,7 +100,7 @@ const KEY='industrialCounselorQuiz_v1';
 const DBNAME='industrialCounselorQuiz_v06', DBSTORE='snapshot';
 let db=null, persistMode='indexeddb', writeChain=Promise.resolve();
 const bundled={
- "version": 1,
+ "version": 2,
  "questions": [
   {
    "id": "ai-1",
@@ -649,6 +651,556 @@ const bundled={
    "explanation": "強化かどうかは、与え手の意図よりも、その後の行動頻度に及ぼす効果から判断する。",
    "ref": "OpenStax｜組織行動論 7.3",
    "url": "https://openstax.org/books/organizational-behavior/pages/7-3-process-theories-of-motivation"
+  },
+  {
+   "id": "ai-51",
+   "number": 51,
+   "question": "採用が決まり、会社の指揮の下で働くことと賃金の支払いに双方が合意しても、労働契約法上、契約書への署名が済むまでは労働契約は成立しない。",
+   "answer": false,
+   "explanation": "合意によって契約は成立する。労働条件を明示する義務と、契約が成立するための条件は区別する。",
+   "category": "労働契約法",
+   "source": "AI予想",
+   "ref": "厚労省｜労働契約法 第6条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73aa9536"
+  },
+  {
+   "id": "ai-52",
+   "number": 52,
+   "question": "労働契約法は、契約の内容について、期間の定めがある場合にはその期間に関する事項も含め、労使ができる限り書面で確かめるよう求めている。",
+   "answer": true,
+   "explanation": "書面による確認には有期契約の期間も含まれる。労使双方に向けた規定である。",
+   "category": "労働契約法",
+   "source": "AI予想",
+   "ref": "厚労省｜労働契約法 第4条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73aa9536"
+  },
+  {
+   "id": "ai-53",
+   "number": 53,
+   "question": "労働契約書に安全配慮に関する条項が記載されていなくても、使用者は、労働者が安全に働くために必要な配慮を求められる。",
+   "answer": true,
+   "explanation": "安全配慮は労働契約に伴って生じる。契約書に個別の条項があることが要件ではない。",
+   "category": "労働契約法",
+   "source": "AI予想",
+   "ref": "厚労省｜労働契約法 第5条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73aa9536"
+  },
+  {
+   "id": "ai-54",
+   "number": 54,
+   "question": "採用時に個別に決めた労働条件を労使の合意で変更する場合にも、就業規則そのものの変更が効力発生の条件となる。",
+   "answer": false,
+   "explanation": "労使は合意により契約内容を変更できる。就業規則の基準を下回る合意などには別途制限がある。",
+   "category": "労働契約法",
+   "source": "AI予想",
+   "ref": "厚労省｜労働契約法 第8条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73aa9536"
+  },
+  {
+   "id": "ai-55",
+   "number": 55,
+   "question": "個別の同意を得ずに就業規則を変更して労働条件を不利益に変更する場合、新規則を周知すれば、変更の必要性や不利益の程度は問われない。",
+   "answer": false,
+   "explanation": "周知に加え、変更の合理性が必要。不利益の大きさや変更の必要性、交渉経緯などが判断材料となる。",
+   "category": "労働契約法",
+   "source": "AI予想",
+   "ref": "厚労省｜労働契約法 第10条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73aa9536"
+  },
+  {
+   "id": "ai-56",
+   "number": 56,
+   "question": "適用される就業規則の基準を下回る手当額を個別に合意した場合、原則として、その部分は就業規則の基準に置き換わり、ほかの契約部分まで当然に無効にはならない。",
+   "answer": true,
+   "explanation": "基準に達しない部分が無効となり、就業規則で定めた基準がその部分を補う。",
+   "category": "労働契約法",
+   "source": "AI予想",
+   "ref": "厚労省｜労働契約法 第12条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73aa9536"
+  },
+  {
+   "id": "ai-57",
+   "number": 57,
+   "question": "使用者に出向を命じる権限が認められる場合にも、出向の必要性や対象者を選んだ経緯は、命令が権利の濫用に当たるかを判断する材料となる。",
+   "answer": true,
+   "explanation": "命令する権限の有無と、個別の命令が権限の濫用に当たるかは別の論点。",
+   "category": "労働契約法",
+   "source": "AI予想",
+   "ref": "厚労省｜労働契約法 第14条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73aa9536"
+  },
+  {
+   "id": "ai-58",
+   "number": 58,
+   "question": "就業規則上の懲戒事由に該当する行為が確認できれば、処分の重さが社会通念上相当かどうかは、懲戒の有効性に影響しない。",
+   "answer": false,
+   "explanation": "懲戒の根拠があっても、具体的な行為や事情と処分の釣り合いが問題となる。",
+   "category": "労働契約法",
+   "source": "AI予想",
+   "ref": "厚労省｜労働契約法 第15条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73aa9536"
+  },
+  {
+   "id": "ai-59",
+   "number": 59,
+   "question": "解雇理由に客観的な合理性がなく、社会通念上も相当といえない場合でも、使用者が所定の解雇予告手当を支払えば、解雇は有効になる。",
+   "answer": false,
+   "explanation": "予告手当は手続に関するもの。解雇権の濫用に当たる解雇は無効である。",
+   "category": "労働契約法",
+   "source": "AI予想",
+   "ref": "厚労省｜労働契約法 第16条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73aa9536"
+  },
+  {
+   "id": "ai-60",
+   "number": 60,
+   "question": "有期労働契約の途中で使用者が労働者を解雇する場合、契約期間満了時の雇止めとは区別され、やむを得ない事由が必要となる。",
+   "answer": true,
+   "explanation": "契約期間の途中で使用者が契約を打ち切る場面に適用される要件である。",
+   "category": "労働契約法",
+   "source": "AI予想",
+   "ref": "厚労省｜労働契約法 第17条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73aa9536"
+  },
+  {
+   "id": "ai-61",
+   "number": 61,
+   "question": "特例のない労働者が、同じ使用者と１年契約を空白期間なく繰り返した場合、５本目の契約が始まった時点で無期転換申込権が発生する。",
+   "answer": false,
+   "explanation": "５本目の契約期間を含めてちょうど５年。５年を超える６本目の契約が始まった時点で要件を満たす。",
+   "category": "労働契約法",
+   "source": "AI予想",
+   "ref": "厚労省｜労働契約法 第18条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73aa9536"
+  },
+  {
+   "id": "ai-62",
+   "number": 62,
+   "question": "無期転換申込権を取得した労働者が契約期間中にその権利を行使すると、現在の契約が満了した翌日から働く無期労働契約について、使用者は承諾したものとみなされる。",
+   "answer": true,
+   "explanation": "申込みの時点と、無期契約の下で働き始める時点を区別する。",
+   "category": "労働契約法",
+   "source": "AI予想",
+   "ref": "厚労省｜労働契約法 第18条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73aa9536"
+  },
+  {
+   "id": "ai-63",
+   "number": 63,
+   "question": "無期転換の申込みによって労働契約に期間の定めがなくなると、別段の定めがなくても、賃金と職務内容は自動的に正社員と同じになる。",
+   "answer": false,
+   "explanation": "別段の定めがなければ契約期間以外の労働条件は従前と同じ。無期転換だけで賃金体系は変わらない。",
+   "category": "労働契約法",
+   "source": "AI予想",
+   "ref": "厚労省｜労働契約法 第18条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73aa9536"
+  },
+  {
+   "id": "ai-64",
+   "number": 64,
+   "question": "更新を期待することに合理的な理由がある有期契約では、期間満了後でも、労働者が遅滞なく契約締結を申し込んだ場合、雇止めに関する労働契約法第19条が適用され得る。",
+   "answer": true,
+   "explanation": "満了までの更新申込みに加え、満了後遅滞なく行う契約締結の申込みも規定されている。拒絶理由の合理性と相当性も検討する。",
+   "category": "労働契約法",
+   "source": "AI予想",
+   "ref": "厚労省｜労働契約法 第19条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73aa9536"
+  },
+  {
+   "id": "ai-65",
+   "number": 65,
+   "question": "同僚が業務に不可欠な専門知識を独占し、その協力なしには仕事が進まない場合、両者の職位が同じでも、パワーハラスメントの判断にいう優越的な関係が認められ得る。",
+   "answer": true,
+   "explanation": "肩書だけでなく、業務上の依存関係から抵抗や拒絶が困難かを考える。",
+   "category": "職場のハラスメント",
+   "source": "AI予想",
+   "ref": "厚労省｜パワーハラスメントとは",
+   "url": "https://www.no-harassment.mhlw.go.jp/foundation/harassment_list/power-hara/"
+  },
+  {
+   "id": "ai-66",
+   "number": 66,
+   "question": "複数の部下が集団で上司に行った言動は、上司が人事評価の権限を持っている以上、優越的な関係を背景とした言動には該当しない。",
+   "answer": false,
+   "explanation": "集団による行為に上司が抵抗し難い事情があれば、関係の優越性が認められることがある。",
+   "category": "職場のハラスメント",
+   "source": "AI予想",
+   "ref": "厚労省｜パワーハラスメントとは",
+   "url": "https://www.no-harassment.mhlw.go.jp/foundation/harassment_list/power-hara/"
+  },
+  {
+   "id": "ai-67",
+   "number": 67,
+   "question": "上司の業務指導で部下が強い苦痛を感じた場合、指導が客観的に業務上必要かつ相当な範囲内であっても、職場のパワーハラスメントの３要素を満たす。",
+   "answer": false,
+   "explanation": "業務上必要かつ相当な範囲を超えていることも要件の一つ。苦痛の有無だけで決めない。",
+   "category": "職場のハラスメント",
+   "source": "AI予想",
+   "ref": "厚労省｜パワーハラスメントとは",
+   "url": "https://www.no-harassment.mhlw.go.jp/foundation/harassment_list/power-hara/"
+  },
+  {
+   "id": "ai-68",
+   "number": 68,
+   "question": "パワーハラスメントによって就業環境が害されたかを判断する際には、同じ状況で同じ言動を受けた平均的な労働者がどう感じるかという観点を用いる。",
+   "answer": true,
+   "explanation": "本人の訴えを聴いたうえで、就業への看過できない支障が生じるかを客観的にも検討する。",
+   "category": "職場のハラスメント",
+   "source": "AI予想",
+   "ref": "厚労省｜パワーハラスメントとは",
+   "url": "https://www.no-harassment.mhlw.go.jp/foundation/harassment_list/power-hara/"
+  },
+  {
+   "id": "ai-69",
+   "number": 69,
+   "question": "ある従業員を長期間、職場の全員で意図的に無視し孤立させる行為は、厚生労働省が示す６類型では、典型的な「過小な要求」に分類される。",
+   "answer": false,
+   "explanation": "集団による無視や孤立化は「人間関係からの切り離し」の典型例。過小な要求は仕事の与え方に関わる。",
+   "category": "職場のハラスメント",
+   "source": "AI予想",
+   "ref": "厚労省｜パワーハラスメントとは",
+   "url": "https://www.no-harassment.mhlw.go.jp/foundation/harassment_list/power-hara/"
+  },
+  {
+   "id": "ai-70",
+   "number": 70,
+   "question": "退職させる目的で、業務上の合理的な理由もなく、経験豊富な専門職に長期間、単純な雑用だけを命じる行為は、過小な要求に当たり得る。",
+   "answer": true,
+   "explanation": "本人の能力や経験に比べて著しく低い水準の仕事を合理的理由なく命じている点が手掛かり。",
+   "category": "職場のハラスメント",
+   "source": "AI予想",
+   "ref": "厚労省｜パワーハラスメントとは",
+   "url": "https://www.no-harassment.mhlw.go.jp/foundation/harassment_list/power-hara/"
+  },
+  {
+   "id": "ai-71",
+   "number": 71,
+   "question": "業務上必要な教育を受けていない新人に、到底達成できない目標を強制し、未達を厳しく叱責することは、過大な要求に該当する可能性がある。",
+   "answer": true,
+   "explanation": "目標の高さに加え、教育や支援の有無と、本人が達成できる条件が整っているかに注目する。",
+   "category": "職場のハラスメント",
+   "source": "AI予想",
+   "ref": "厚労省｜パワーハラスメントとは",
+   "url": "https://www.no-harassment.mhlw.go.jp/foundation/harassment_list/power-hara/"
+  },
+  {
+   "id": "ai-72",
+   "number": 72,
+   "question": "派遣労働者の職場でのパワーハラスメント防止措置は、雇用契約を結んだ派遣元が担うため、派遣先の事業主は措置を講じる対象から外れる。",
+   "answer": false,
+   "explanation": "派遣元に加えて派遣先にも、自ら雇用する労働者と同様の措置が求められる。",
+   "category": "職場のハラスメント",
+   "source": "AI予想",
+   "ref": "厚労省｜パワーハラスメントとは",
+   "url": "https://www.no-harassment.mhlw.go.jp/foundation/harassment_list/power-hara/"
+  },
+  {
+   "id": "ai-73",
+   "number": 73,
+   "question": "法定のストレスチェックでは、仕事上のストレス要因と心身の自覚症状の２領域がそろっていれば、職場で受けられる支援に関する設問は省略できる。",
+   "answer": false,
+   "explanation": "職場の他の労働者からの支援も含めた３領域が必要。症状と負担の原因だけでは足りない。",
+   "category": "ストレスチェック制度",
+   "source": "AI予想",
+   "ref": "厚労省｜ストレスチェック指針",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tc1015&dataType=1"
+  },
+  {
+   "id": "ai-74",
+   "number": 74,
+   "question": "事業者は、必要な３領域を含む調査票について、実施者の意見と衛生委員会等での調査審議を踏まえ、標準的な調査票とは異なるものを選ぶことができる。",
+   "answer": true,
+   "explanation": "特定の様式だけに限定されているわけではない。必要な領域と選定手続の両方を確認する。",
+   "category": "ストレスチェック制度",
+   "source": "AI予想",
+   "ref": "厚労省｜ストレスチェック指針",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tc1015&dataType=1"
+  },
+  {
+   "id": "ai-75",
+   "number": 75,
+   "question": "ストレスチェックの未受検者への勧奨に用いるため、事業者は、受検したかどうかの情報を本人の同意なしに実施者から得ることができる。",
+   "answer": true,
+   "explanation": "受検の有無と個人の検査結果は扱いが異なる。結果の提供には原則として本人の同意が必要。",
+   "category": "ストレスチェック制度",
+   "source": "AI予想",
+   "ref": "厚労省｜ストレスチェック指針",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tc1015&dataType=1"
+  },
+  {
+   "id": "ai-76",
+   "number": 76,
+   "question": "受検率を上げるため就業規則でストレスチェックの受検を義務とし、未受検のみを理由として戒告処分を行うことは、指針で認められた受検勧奨に当たる。",
+   "answer": false,
+   "explanation": "受検を促すことはできるが、受検しなかったことを理由とする懲戒は認められない。",
+   "category": "ストレスチェック制度",
+   "source": "AI予想",
+   "ref": "厚労省｜ストレスチェック指針",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tc1015&dataType=1"
+  },
+  {
+   "id": "ai-77",
+   "number": 77,
+   "question": "ストレスチェックの実施前に、結果の提供先や利用目的を明示して書面で同意を得れば、本人への結果通知を待たずに個人結果を事業者へ渡してよい。",
+   "answer": false,
+   "explanation": "書面であっても事前の一括同意では足りない。本人が結果を知った後に提供への同意を確認する。",
+   "category": "ストレスチェック制度",
+   "source": "AI予想",
+   "ref": "厚労省｜ストレスチェック指針",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tc1015&dataType=1"
+  },
+  {
+   "id": "ai-78",
+   "number": 78,
+   "question": "本人がストレスチェック結果の事業者への提供に同意した場合でも、直属上司への共有は、健康確保のための就業上の措置に必要な範囲に限られる。",
+   "answer": true,
+   "explanation": "事業者への提供に同意したことを、職場内での無制限な共有の許可と解釈しない。",
+   "category": "ストレスチェック制度",
+   "source": "AI予想",
+   "ref": "厚労省｜ストレスチェック指針",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tc1015&dataType=1"
+  },
+  {
+   "id": "ai-79",
+   "number": 79,
+   "question": "本人の同意を得て実施者からストレスチェックの個人結果を受け取った事業者は、その結果の記録を３年間保存すれば、法定保存期間を満たす。",
+   "answer": false,
+   "explanation": "この場合の保存期間は５年間。事業者が本人の同意を得て結果を受け取った場面である。",
+   "category": "ストレスチェック制度",
+   "source": "AI予想",
+   "ref": "厚労省｜ストレスチェック指針",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tc1015&dataType=1"
+  },
+  {
+   "id": "ai-80",
+   "number": 80,
+   "question": "受検者の昇進に直接の権限を持つ管理職でも、個人結果を扱わず外部委託先との日程調整のみを担う実務担当者にはなり得る。",
+   "answer": true,
+   "explanation": "実施計画の調整と個人結果を扱う実施事務を区別する。人事権のある者に後者を担当させることには制限がある。",
+   "category": "ストレスチェック制度",
+   "source": "AI予想",
+   "ref": "厚労省｜ストレスチェック指針",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tc1015&dataType=1"
+  },
+  {
+   "id": "ai-81",
+   "number": 81,
+   "question": "ストレスチェックの実施事務で知った個人情報は、所属部署の上司から指示があれば、実施事務と関係のない人事評価にも利用できる。",
+   "answer": false,
+   "explanation": "実施事務に伴い知った秘密を担当外の業務に利用することはできない。部署内の命令でも同じ。",
+   "category": "ストレスチェック制度",
+   "source": "AI予想",
+   "ref": "厚労省｜ストレスチェック指針",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tc1015&dataType=1"
+  },
+  {
+   "id": "ai-82",
+   "number": 82,
+   "question": "ストレスチェック後の法定の面接指導は、実施者が必要と判断した高ストレス者について、本人からの申出を待たずに事業者が一律に受けさせる手続である。",
+   "answer": false,
+   "explanation": "必要と認められた対象者から申出を受け、事業者が医師による面接指導を実施する仕組み。",
+   "category": "ストレスチェック制度",
+   "source": "AI予想",
+   "ref": "厚労省｜ストレスチェック指針",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tc1015&dataType=1"
+  },
+  {
+   "id": "ai-83",
+   "number": 83,
+   "question": "事業者が面接指導の申出を受けたとき、対象者に該当するかを確認するため、本人に個人結果の提出を求めるほか、実施者に該当の有無を確認する方法もある。",
+   "answer": true,
+   "explanation": "要件を満たすかの確認には複数の方法がある。調査票の全回答を提出させる必要はない。",
+   "category": "ストレスチェック制度",
+   "source": "AI予想",
+   "ref": "厚労省｜ストレスチェック指針",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tc1015&dataType=1"
+  },
+  {
+   "id": "ai-84",
+   "number": 84,
+   "question": "８人の集団でも、個人が特定されるおそれのない方法で集計し、手法や集団規模を衛生委員会等であらかじめ調査審議すれば、全員の同意なしに集計結果を事業者へ提供できる場合がある。",
+   "answer": true,
+   "explanation": "10人未満では全員の同意が原則。個人が特定されるおそれのない方法を用いた場合の例外がある。",
+   "category": "ストレスチェック制度",
+   "source": "AI予想",
+   "ref": "厚労省｜ストレスチェック指針",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tc1015&dataType=1"
+  },
+  {
+   "id": "ai-85",
+   "number": 85,
+   "question": "ストレスチェックで医師の面接指導の対象となった者が申出を控えた場合、事業者は申出をしなかったことを理由に勤務評価を下げることができる。",
+   "answer": false,
+   "explanation": "面接指導を申し出なかったことを理由とする不利益な取扱いは認められない。",
+   "category": "ストレスチェック制度",
+   "source": "AI予想",
+   "ref": "厚労省｜ストレスチェック指針",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tc1015&dataType=1"
+  },
+  {
+   "id": "ai-86",
+   "number": 86,
+   "question": "昇進を控えた従業員を対象に、今後の働き方を考える研修と個別のキャリア面談を組み合わせることは、セルフ・キャリアドックの実施例となる。",
+   "answer": true,
+   "explanation": "昇進や年齢などの節目をとらえ、研修と面談で本人の主体的なキャリア形成を支援する。",
+   "category": "キャリア形成支援",
+   "source": "AI予想",
+   "ref": "厚労省委託事業｜セルフ・キャリアドック",
+   "url": "https://carigaku.mhlw.go.jp/scd/"
+  },
+  {
+   "id": "ai-87",
+   "number": 87,
+   "question": "セルフ・キャリアドックの「セルフ」は、本人が自己点検だけでキャリア上の課題を解決することを指し、専門家との面談は制度の外で行う。",
+   "answer": false,
+   "explanation": "本人が主体となることと、独力で行うことは別。キャリアコンサルティング面談も取組みに含まれる。",
+   "category": "キャリア形成支援",
+   "source": "AI予想",
+   "ref": "厚労省委託事業｜セルフ・キャリアドック",
+   "url": "https://carigaku.mhlw.go.jp/scd/"
+  },
+  {
+   "id": "ai-88",
+   "number": 88,
+   "question": "セルフ・キャリアドックは、配置転換などで新しい能力の習得が必要な場合にも、本人の希望を把握するところまでが目的で、学び直しの支援は含まない。",
+   "answer": false,
+   "explanation": "本人が今後の職務に向けて必要な能力を身につけるリスキリングへの支援も含む。",
+   "category": "キャリア形成支援",
+   "source": "AI予想",
+   "ref": "厚労省委託事業｜セルフ・キャリアドック",
+   "url": "https://carigaku.mhlw.go.jp/scd/"
+  },
+  {
+   "id": "ai-89",
+   "number": 89,
+   "question": "従業員のキャリア自律を支援することと、企業の活力や生産性の向上を図ることは、セルフ・キャリアドックにおいて両立を目指す目標である。",
+   "answer": true,
+   "explanation": "本人のキャリアビジョンを明確にし、組織の視点も踏まえて支援する。",
+   "category": "キャリア形成支援",
+   "source": "AI予想",
+   "ref": "厚労省委託事業｜セルフ・キャリアドック",
+   "url": "https://carigaku.mhlw.go.jp/scd/"
+  },
+  {
+   "id": "ai-90",
+   "number": 90,
+   "question": "ジョブ・カードは、これまで培った職業能力を証明する機能と、将来のキャリアを継続的に計画する機能を併せ持つ。",
+   "answer": true,
+   "explanation": "過去の実績を整理するだけでなく、その経験を今後の職業生活にどう生かすかを考える道具でもある。",
+   "category": "キャリア形成支援",
+   "source": "AI予想",
+   "ref": "厚労省委託事業｜ジョブ・カード",
+   "url": "https://carigaku.mhlw.go.jp/jbc/"
+  },
+  {
+   "id": "ai-91",
+   "number": 91,
+   "question": "ジョブ・カードを使って在職者が自分の強みを整理し、転職を前提とせずに今の職場で必要な学び直しを計画することは、本来の用途から外れる。",
+   "answer": false,
+   "explanation": "就職や転職の場面に限らず、在職中のキャリア形成や能力開発の計画にも使える。",
+   "category": "キャリア形成支援",
+   "source": "AI予想",
+   "ref": "厚労省委託事業｜ジョブ・カード",
+   "url": "https://carigaku.mhlw.go.jp/jbc/"
+  },
+  {
+   "id": "ai-92",
+   "number": 92,
+   "question": "キャリアコンサルタント試験の学科試験と実技試験の両方に合格すれば、名簿への登録手続が完了する前から国家資格のキャリアコンサルタントと名乗ることができる。",
+   "answer": false,
+   "explanation": "試験合格と資格の登録は異なる。名簿への登録を経て初めてその名称を使える。",
+   "category": "キャリア形成支援",
+   "source": "AI予想",
+   "ref": "厚労省｜キャリアコンサルタントの登録",
+   "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/jinzaikaihatsu/career_consultant01.html"
+  },
+  {
+   "id": "ai-93",
+   "number": 93,
+   "question": "国家資格のキャリアコンサルタントが登録を継続するには、５年ごとに更新を受ける必要がある。",
+   "answer": true,
+   "explanation": "登録には更新が必要で、更新に際して知識や技能を維持するための要件が設けられている。",
+   "category": "キャリア形成支援",
+   "source": "AI予想",
+   "ref": "厚労省｜キャリアコンサルタントの登録",
+   "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/jinzaikaihatsu/career_consultant01.html"
+  },
+  {
+   "id": "ai-94",
+   "number": 94,
+   "question": "国家資格の登録を受けていない者でも、肩書の表記を「キャリア・コンサルタント」として中黒を加えれば、名称使用の制限を受けない。",
+   "answer": false,
+   "explanation": "名称独占は紛らわしい名称にも及ぶ。中黒を入れた表記は厚生労働省が挙げる具体例の一つ。",
+   "category": "キャリア形成支援",
+   "source": "AI予想",
+   "ref": "厚労省｜キャリアコンサルタントの名称独占",
+   "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000198324.html"
+  },
+  {
+   "id": "ai-95",
+   "number": 95,
+   "question": "ホランドの職業興味の６類型で、工具を使って機器を組み立てたり、故障した部品を交換したりする活動への関心は、現実的領域（R）に対応する。",
+   "answer": true,
+   "explanation": "道具や機械を直接扱う作業への興味が手掛かり。工学の知識を使う仕事でも、好む活動に注目する。",
+   "category": "職業興味とキャリア理論",
+   "source": "AI予想",
+   "ref": "O*NET｜RIASECの６領域",
+   "url": "https://www.onetcenter.org/dl_tools/ipsf/IP_Score_Report_Starter.pdf"
+  },
+  {
+   "id": "ai-96",
+   "number": 96,
+   "question": "職業興味のRIASECで、顧客を説得して契約をまとめたり、チームを率いて販売計画を進めたりすることへの興味は、人と接する活動なので社会的領域（S）に分類する。",
+   "answer": false,
+   "explanation": "交渉や販売、組織を率いる活動は企業的領域（E）。社会的領域では人を教えたり援助したりする活動に注目する。",
+   "category": "職業興味とキャリア理論",
+   "source": "AI予想",
+   "ref": "O*NET｜RIASECの６領域",
+   "url": "https://www.onetcenter.org/dl_tools/ipsf/IP_Score_Report_Starter.pdf"
+  },
+  {
+   "id": "ai-97",
+   "number": 97,
+   "question": "職業興味のRIASECで、同じデータを扱う仕事でも、未知の現象について仮説を立てて検証することに魅力を感じる場合、研究的領域（I）の興味が考えられる。",
+   "answer": true,
+   "explanation": "探究や分析の過程が興味の中心。所定の手順に沿ってデータを整理する活動とは区別する。",
+   "category": "職業興味とキャリア理論",
+   "source": "AI予想",
+   "ref": "O*NET｜RIASECの６領域",
+   "url": "https://www.onetcenter.org/dl_tools/ipsf/IP_Score_Report_Starter.pdf"
+  },
+  {
+   "id": "ai-98",
+   "number": 98,
+   "question": "職業興味のRIASECで、決められた規則に従って伝票を分類し、台帳の記載内容を照合することを好む傾向は、主に研究的領域（I）を示す。",
+   "answer": false,
+   "explanation": "定められた手順に沿った記録の整理や照合は慣習的領域（C）。数値を扱うだけで研究的とはいえない。",
+   "category": "職業興味とキャリア理論",
+   "source": "AI予想",
+   "ref": "O*NET｜RIASECの６領域",
+   "url": "https://www.onetcenter.org/dl_tools/ipsf/IP_Score_Report_Starter.pdf"
+  },
+  {
+   "id": "ai-99",
+   "number": 99,
+   "question": "ホランドの職業興味の類型で、文章や映像を使って独自の世界観を表現する活動への関心は、芸術的領域（A）に位置づけられる。",
+   "answer": true,
+   "explanation": "創作や自己表現への興味を扱う領域。美術や音楽に限らず、執筆やデザインも含む。",
+   "category": "職業興味とキャリア理論",
+   "source": "AI予想",
+   "ref": "O*NET｜RIASECの６領域",
+   "url": "https://www.onetcenter.org/dl_tools/ipsf/IP_Score_Report_Starter.pdf"
+  },
+  {
+   "id": "ai-100",
+   "number": 100,
+   "question": "RIASECに基づく職業興味検査で、人を教えたり援助したりする活動への強い興味が示されても、その結果だけで指導や対人援助の技能の高さまでは判断できない。",
+   "answer": true,
+   "explanation": "社会的領域（S）の得点が表すのは活動への関心。技能の習熟度は経験や実際の遂行状況から別に確かめる。",
+   "category": "職業興味とキャリア理論",
+   "source": "AI予想",
+   "ref": "O*NET｜RIASECの６領域",
+   "url": "https://www.onetcenter.org/dl_tools/ipsf/IP_Score_Report_Starter.pdf"
   }
  ]
 };
@@ -761,16 +1313,22 @@ async function initStorage(){
  await save();txt('sync','AI予想 '+state.questions.filter(ai).length+'問 ・ '+msg+(added?'（＋'+added+'問）':''));refresh();document.querySelector('main').inert=false
  }catch(e){txt('storageStatus','読込エラー。既存データへの書き込みを停止しました。'+e.message)}
 }
-const scoped=()=>state.questions.filter(q=>scope===2||(scope===0?ai(q):!ai(q)&&!q.manual&&String(q.source).includes('公式')))
+const official=q=>!ai(q)&&!q.manual&&String(q.source).includes('公式')
+el('loadLocal').onclick=()=>el('excelFile').click()
+const scoped=()=>state.questions.filter(q=>scope===2||(scope===0?ai(q):official(q)))
 function candidates(){
  const m=el('mode').value,c=el('category').value
- return scoped().filter(q=>{const v=h(q),w=v.wrongCount||0,n=v.count||0;return(c==='all'||q.category===c)&&({all:true,weak:v.everWrong||w>0,unanswered:!n,last:v.lastCorrect===false,twice:w>=2,below:w*2>n,never:n&&n===w,unsure:v.unsure,priority:true})[m]})
+ return scoped().filter(q=>{const v=h(q),w=v.wrongCount||0,n=v.count||0;return(scope!==0||el('batch').value==='all'||Math.ceil(q.number/50)===Number(el('batch').value))&&(c==='all'||q.category===c)&&({all:true,weak:v.everWrong||w>0,unanswered:!n,last:v.lastCorrect===false,twice:w>=2,below:w*2>n,never:n&&n===w,unsure:v.unsure,priority:true})[m]})
 }
 const tabs=[...el('scope').children]
 tabs.forEach((b,i)=>b.onclick=()=>{scope=i;el('category').value='all';refresh()})
 function refresh(){
- const pool=scoped(),selected=el('category').value,cats=[...new Set(pool.map(q=>q.category))].sort()
- tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===scope))
+ const pool=scoped(),selected=el('category').value,cats=[...new Set(pool.filter(q=>scope!==0||el('batch').value==='all'||Math.ceil(q.number/50)===Number(el('batch').value)).map(q=>q.category))].sort()
+ const counts=[state.questions.filter(ai).length,state.questions.filter(official).length,state.questions.length]
+ tabs.forEach((b,i)=>{b.setAttribute('aria-pressed',i===scope);b.textContent=['AI予想','公式問題集','すべて'][i]+'\n'+counts[i]+'問'})
+ visible('localNote',scope===1&&!counts[1]);visible('batchField',scope===0)
+ txt('localText','このブラウザに公式問題集がありません。以前使ったブラウザの記録は自動同期されません。下のボタンからExcelを追加すると、AI予想の成績は残ります。')
+ 
  el('category').replaceChildren(new Option('すべての分野','all'),...cats.map(c=>new Option(c,c)))
  if(cats.includes(selected))el('category').value=selected
  const hs=pool.map(h),sum=k=>hs.reduce((a,v)=>a+(v[k]||0),0),n=sum('count'),w=sum('wrongCount'),ids=new Set(pool.map(q=>String(q.id))),recent=state.recent.filter(x=>ids.has(String(x.id))).slice(-100)
@@ -783,7 +1341,7 @@ function limits(){
  el('start').disabled=!n||el('mode').value==='priority';el('shuffle').disabled=!n;el('exam').disabled=n<150
  txt('exam','模試 150問 / 90分'+(n<150?'（あと'+(150-n)+'問）':' ・ ランダム'))
 }
-el('category').onchange=el('mode').onchange=limits
+el('batch').onchange=()=>{el('category').value='all';refresh()};el('category').onchange=el('mode').onchange=limits
 function begin(random,exam=false,retry=null){
  queue=retry||candidates();if(!queue.length)return
  if(exam&&(queue.length<150||!confirm('150問を90分で解きます。未回答は誤答扱いです。途中で閉じると模試は破棄されます。')))return
@@ -819,7 +1377,7 @@ function record(q,i){
 }
 function detail(box,q){
  const p=document.createElement('p');p.textContent='正答 '+(q.answer?'○':'×')+'　'+(q.explanation||'解説未登録');box.append(p)
- if(ai(q)&&/^https:\/\/(www\.mhlw\.go\.jp|www\.counselor\.or\.jp|openstax\.org|hatarakikatakaikaku\.mhlw\.go\.jp)\//.test(q.url)){let a=document.createElement('a');a.href=q.url;a.textContent=q.ref;a.target='_blank';a.rel='noreferrer';box.append(a)}
+ if(ai(q)&&/^https:\/\/(www\.mhlw\.go\.jp|www\.counselor\.or\.jp|www\.onetcenter\.org|carigaku\.mhlw\.go\.jp|www\.no-harassment\.mhlw\.go\.jp|openstax\.org|hatarakikatakaikaku\.mhlw\.go\.jp)\//.test(q.url)){let a=document.createElement('a');a.href=q.url;a.textContent=q.ref;a.target='_blank';a.rel='noreferrer';box.append(a)}
 }
 function answer(v){
  if(ended||(!mock&&picks[pos]!==undefined))return
@@ -891,7 +1449,7 @@ el('excelFile').onchange=async e=>{
   for(const {old,q} of updates)Object.assign(old,q);
   let nextId=Math.max(0,...current.map(q=>Number(q.id)||0))+1;
   for(const q of additions)state.questions.push({...q,id:nextId++});
-  const saved=await save();scope=2;refresh();if(!saved)return;alert(`読み込み完了：${additions.length}問追加、${changed}問更新。学習履歴は保持しました。`);
+  const saved=await save();scope=imported.some(official)?1:2;el('mode').value='all';el('category').value='all';refresh();if(!saved)return;alert(`読み込み完了：${additions.length}問追加、${changed}問更新。学習履歴は保持しました。`);
  }catch(err){alert('Excelの読み込みに失敗しました。\n'+(err.message||'ファイル形式を確認してください'))}finally{e.target.value=''}
 };
 el('importFile').onchange=async e=>{

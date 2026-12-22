@@ -34,20 +34,22 @@ textarea{width:100%;min-height:76px;resize:vertical}
 .list{display:grid;gap:8px}.item{border:1px solid var(--line);border-radius:12px;padding:12px}.item p{margin:5px 0;font-size:14px;line-height:1.6}
 footer{margin-top:18px;text-align:center}
 @media(max-width:420px){main{padding:14px 12px 36px}.question{font-size:17px;min-height:130px}.panel,.card{padding:15px}}
-</style>
+body{background:#f1f6f5;color:#183833}header{margin:10px 0 18px}header:before{content:"○×";background:#106c58;color:white;padding:8px;border-radius:12px;font-weight:bold}h1{flex:1;font-size:clamp(16px,4.7vw,21px)}.panel{border-color:#dae6e2;box-shadow:0 4px 18px #15433206}.stats{grid-template-columns:repeat(2,1fr)}#result .stats{grid-template-columns:repeat(3,1fr)}.stat{background:#f1f7f5}.stat span,.small,.muted,.field label,.kicker{color:#506763}.stat b{color:#106754}button,.btn{min-height:44px;touch-action:manipulation}button.green{background:#096b56}.controls>*{flex:auto;text-align:center}#scope{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#ecf2f0;padding:4px;border-radius:14px;margin:14px 0}#scope button{background:none;color:#38574e;padding:6px;font-size:14px}#scope button[aria-pressed=true]{background:white;color:#075947;box-shadow:0 2px 5px #2342}#exam{width:100%;margin-top:9px}#exam:disabled{opacity:.7}#timer{color:#a54229;font-weight:bold}.answer.yes{background:#ecfaf4}.answer.no{background:#fff3f0}.answer[aria-pressed=true]{outline:2px solid currentColor}.question{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}#sync{margin:2px 0 12px}#questionNumber{font-size:16px;font-weight:bold;color:#13584b}#wrongHistory{text-align:center}#reviewList details{margin:8px 0;padding:10px;background:#f4f7f6;line-height:1.7;font-size:14px}a{color:#075b77}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}#nav{display:flex;flex-wrap:wrap;gap:4px}#nav button{padding:6px;min-width:44px}#nav .flag{background:#fce1a0;color:#583900}#nav .empty{background:#edf0f3;color:#344}#nav button:focus{outline:2px solid teal}#storageStatus{margin:0!important}#totalLabel{font-size:13px}main{overflow-wrap:anywhere}select{font-size:16px}#quiz label{display:inline-block;padding:10px 0}body:has(#home.hidden) #manage,body:has(#home.hidden) footer,body:has(#home.hidden) #sync{display:none}</style>
 </head>
 <body>
 <main>
-<header><h1>産業カウンセラー Quiz</h1><span class="tag">v0.6 ・ 個人学習用</span></header>
+<header><h1>産業カウンセラー Quiz</h1><span class="tag">v0.7</span></header>
 
 <div id="storageStatus" class="small" role="status" style="margin:-10px 0 14px">保存領域を確認中…</div>
-<section id="home" class="panel">
+<div id="sync" role="status" class="small"></div><section id="home" class="panel">
  <div class="row"><b>学習メニュー</b><span class="muted" id="totalLabel"></span></div>
+ <div id="scope"><button>AI予想</button><button>公式問題集</button><button>すべて</button></div>
  <div class="field"><label for="category">出題する分野</label><select id="category"><option value="all">すべての分野</option></select></div>
- <div class="field"><label for="mode">出題範囲</label><select id="mode"><option value="all">すべての問題</option><option value="weak">過去に間違えた問題だけ</option><option value="unanswered">未回答の問題だけ</option></select></div>
+ <div class="field"><label for="mode">出題範囲</label><select id="mode"><option value="all">すべての問題</option><option value="weak">過去に間違えた問題だけ</option><option value="unanswered">未回答の問題だけ</option><option value="last">直近の回答が不正解</option><option value="twice">累計２回以上の誤答</option><option value="below">正答率50％未満（回答済み）</option><option value="never">正解経験なし（回答済み）</option><option value="unsure">前回「自信なし」</option><option value="priority">苦手優先ランダム</option></select></div>
  <div class="field"><label for="questionLimit">1セットの問題数</label><select id="questionLimit"><option value="10">10問</option><option value="50">50問</option><option value="100">100問</option><option value="all">登録済みの全問題</option></select></div>
- <div class="controls"><button class="green" id="start">学習を始める</button><button class="secondary" id="shuffle">ランダム出題で始める</button></div>
- <div class="stats"><div class="stat"><b id="totalWrongStat">0</b><span>累計誤答回数</span></div><div class="stat"><b id="answeredStat">0</b><span>回答済み</span></div><div class="stat"><b id="accuracyStat">—</b><span>正答率</span></div><div class="stat"><b id="weakStat">0</b><span>苦手問題</span></div></div>
+ <div class="controls"><button class="green" id="start">番号順で開始</button><button class="secondary" id="shuffle">ランダムで開始</button></div>
+ <button id="exam"></button><p class="small" id="eligible"></p><b>選択した出題元の成績</b>
+ <div class="stats"><div class="stat"><b id="totalWrongStat">0</b><span>累計誤答回数</span></div><div class="stat"><b id="answeredStat">0</b><span>回答済み</span></div><div class="stat"><b id="accuracyStat">—</b><span>正答率</span></div><div class="stat"><b id="weakStat">0</b><span>誤答経験のある問題</span></div><div class="stat"><b id="recent"></b><span>v0.7 直近最大100回答</span></div><div class="stat"><b id="unsure"></b><span>自信なしの正解（直近）</span></div></div>
 </section>
 
 <section id="quiz" class="panel hidden">
@@ -56,14 +58,13 @@ footer{margin-top:18px;text-align:center}
  <p class="kicker" id="questionNumber"></p><p class="small" id="wrongHistory"></p>
  <div class="question" id="questionText"></div>
  <p class="kicker">この記述は正しい？</p>
- <div class="answers">
+ <div id="timer"></div><label><input type="checkbox" id="doubt"> 自信なし</label>　<label id="flagWrap"><input type="checkbox" id="flag"> 見直す</label><div class="answers">
   <button class="answer yes" id="trueBtn"><strong>○</strong>正しい</button>
   <button class="answer no" id="falseBtn"><strong>×</strong>誤り</button>
  </div>
  <div id="feedback" class="feedback hidden" aria-live="polite"></div>
  <div class="row" style="margin-top:15px"><button class="secondary" id="quit">メニューへ</button><button class="green" id="next" disabled>次の問題へ →</button></div>
-</section>
-
+<div id="examTools"><p><button id="prev" class="secondary">前へ</button> <button id="submit">採点する</button></p><details><summary id="summary"></summary><div id="nav"></div></details></div></section>
 <section id="result" class="panel hidden">
  <h2 style="margin:0 0 8px">今回の結果</h2><div class="stats">
   <div class="stat"><b id="resultCount">0</b><span>回答数</span></div>
@@ -71,9 +72,8 @@ footer{margin-top:18px;text-align:center}
   <div class="stat"><b id="resultRate">0%</b><span>正答率</span></div>
  </div>
  <div class="controls" style="margin-top:16px"><button class="green" id="reviewWrong">間違えた問題を復習</button><button class="secondary" id="backHome">メニューへ戻る</button></div>
-</section>
-
-<section class="panel">
+<p id="score"></p><div id="reviewList"></div></section>
+<section class="panel" id="manage">
  <div class="row"><b>問題データの管理</b><span class="muted" id="dataCount"></span></div>
  <p class="small">問題はこの端末のブラウザ内に保存されます。公式問題集から入力した問題と、オリジナル問題を同じ形式で管理できます。「過去に間違えた問題だけ」は、一度でも不正解になった問題を抽出します。今回の結果画面からは、今回間違えた問題だけをすぐに解き直せます。</p>
  <div class="controls">
@@ -81,7 +81,7 @@ footer{margin-top:18px;text-align:center}
   <button class="secondary" id="export">学習記録をバックアップ</button>
   <label class="btn secondary" for="importFile">バックアップを復元</label><input id="importFile" type="file" accept=".json,application/json" class="hidden">
  </div>
- <p class="small">Excelの1行目に「問題文・正解・解説・ジャンル・出典・問題番号」の見出しを置き、2行目以降に1問ずつ入力してください。正解欄は「○」または「×」。出典と問題番号は省略できます。読み込み時に追加・更新・除外予定の件数を確認できます。同じ出典＋問題番号の学習履歴は維持されます。</p>
+ <p class="small">Excelの1行目に「問題文・正解・解説・ジャンル・出典・問題番号」の見出しを置き、2行目以降に1問ずつ入力してください。正解欄は「○」または「×」。出典と問題番号は省略できます。読み込み時に追加・更新・維持予定の件数を確認できます。同じ出典＋問題番号の学習履歴は維持されます。</p>
  <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:650">問題を1問追加する</summary>
   <div class="field"><label for="newCategory">分野</label><input id="newCategory" placeholder="例：労働関係法令"></div>
   <div class="field"><label for="newSource">出典</label><select id="newSource"><option>オリジナル問題</option><option>公式問題集</option></select></div>
@@ -91,38 +91,567 @@ footer{margin-top:18px;text-align:center}
   <button class="green" id="addQuestion">問題を追加</button>
  </details>
 </section>
-<footer class="small">学習記録はブラウザのIndexedDBに保存されます（利用不可の場合はローカルストレージ）。端末変更やブラウザのデータ消去に備え、「学習記録をバックアップ」から定期的に保存してください。</footer>
+<footer class="small">学習記録はブラウザのIndexedDBに保存されます（利用不可の場合はローカルストレージ）。端末変更やブラウザのデータ消去に備え、「学習記録をバックアップ」から定期的に保存してください。<br>AI予想は独自作成の練習問題です。公式問題集は端末から取り込んでください。手入力・旧サンプルは「すべて」に含みます。模試の途中経過はページを閉じると失われます。</footer>
 </main>
 <script>
 const KEY='industrialCounselorQuiz_v1';
 const DBNAME='industrialCounselorQuiz_v06', DBSTORE='snapshot';
 let db=null, persistMode='indexeddb', writeChain=Promise.resolve();
-const sample=[
-{id:1,category:'労働関係法令',question:'労働基準法は、労働条件の最低基準を定めている。',answer:true,explanation:'労働基準法第1条は、労働条件は労働者が人たるに値する生活を営むための必要を満たすべきものとし、法で定める基準を最低基準としています。',source:'オリジナル問題'},
-{id:2,category:'カウンセリング理論',question:'ロジャーズは精神分析療法を提唱した。',answer:false,explanation:'ロジャーズは来談者中心療法（ person-centered approach ）を提唱しました。',source:'オリジナル問題'},
-{id:3,category:'産業・組織',question:'組織における公式なコミュニケーション経路だけでなく、非公式なコミュニケーションも存在する。',answer:true,explanation:'職場では公式な報告・連絡経路のほか、日常的な非公式ネットワークも情報伝達に影響します。',source:'オリジナル問題'}
-];
-let state=load(), queue=[], pos=0, session=[];
-function load(){try{const x=JSON.parse(localStorage.getItem(KEY))||{questions:sample,history:{}};x.questions ||= sample;x.history ||= {};return x}catch(e){return{questions:sample,history:{}}}}
-function save(){
- const snapshot=JSON.stringify(state);
- writeChain=writeChain.catch(()=>{}).then(async()=>{
-  if(db){try{await new Promise((resolve,reject)=>{const tx=db.transaction(DBSTORE,'readwrite');tx.objectStore(DBSTORE).put(snapshot,'main');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});return}catch(e){console.error(e);persistMode='localStorage'}}
-  try{localStorage.setItem(KEY,snapshot)}catch(e){el('storageStatus').textContent='⚠ 保存に失敗しました。バックアップしてください。';console.error(e)}
- });return writeChain;
-}
-async function initStorage(){
- try{
-  db=await new Promise((resolve,reject)=>{const req=indexedDB.open(DBNAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(DBSTORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
-  const raw=await new Promise((resolve,reject)=>{const tx=db.transaction(DBSTORE,'readonly');const req=tx.objectStore(DBSTORE).get('main');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
-  if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed.questions)){state=parsed;normalizeState()}}
-  else {normalizeState();await save()}
-  el('storageStatus').textContent='✓ このブラウザに問題集と学習記録を自動保存します（IndexedDB）';
- }catch(e){console.error(e);db=null;persistMode='localStorage';normalizeState();el('storageStatus').textContent='⚠ IndexedDBが使えないため簡易保存モードです。定期的にバックアップしてください。'}
- refresh();
-}
-function normalizeState(){state.questions ||= [];state.history ||= {};for(const h of Object.values(state.history)){if(h.everWrong===undefined)h.everWrong=h.lastCorrect===false;if(h.wrongCount===undefined)h.wrongCount=h.lastCorrect===false?1:0}}
-
+const bundled={
+ "version": 1,
+ "questions": [
+  {
+   "id": "ai-1",
+   "number": 1,
+   "source": "AI予想",
+   "category": "労働時間・労働条件",
+   "question": "一般の事業場で、休憩１時間を含めた拘束時間が９時間のとき、１日の法定労働時間を１時間超過したことになる。",
+   "answer": false,
+   "explanation": "休憩中に業務から離れられるなら実働は８時間。原則の１日８時間には休憩を含めない。",
+   "ref": "労働基準法 第32条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73022000"
+  },
+  {
+   "id": "ai-2",
+   "number": 2,
+   "source": "AI予想",
+   "category": "労働時間・労働条件",
+   "question": "実働がちょうど８時間の日は、労働時間の途中に計45分の休憩を与えれば、労働基準法の休憩時間の長さに関する最低基準を満たす。",
+   "answer": true,
+   "explanation": "１時間以上が必要になるのは８時間を超えたとき。６時間超８時間以下の最低基準は45分。",
+   "ref": "労働基準法 第34条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73022000"
+  },
+  {
+   "id": "ai-3",
+   "number": 3,
+   "source": "AI予想",
+   "category": "労働時間・労働条件",
+   "question": "午前９時から午後３時までの６時間を通して働かせる場合、労働基準法上、少なくとも45分の休憩を別途設ける必要がある。",
+   "answer": false,
+   "explanation": "45分以上の休憩が必要なのは６時間を超える場合。ちょうど６時間は含まれない。",
+   "ref": "労働基準法 第34条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73022000"
+  },
+  {
+   "id": "ai-4",
+   "number": 4,
+   "source": "AI予想",
+   "category": "労働時間・労働条件",
+   "question": "実働７時間の勤務で、本人が早く帰ることを希望した場合には、途中の休憩45分を終業後にまとめて付与できる。",
+   "answer": false,
+   "explanation": "休憩は労働時間の途中に置く。終業後の自由時間では勤務中の休憩を確保したことにならない。",
+   "ref": "労働基準法 第34条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73022000"
+  },
+  {
+   "id": "ai-5",
+   "number": 5,
+   "source": "AI予想",
+   "category": "労働時間・労働条件",
+   "question": "休日を毎週１日設けない週があっても、起算日を定めた４週間に４日以上の休日を確保する制度を採ることができる。",
+   "answer": true,
+   "explanation": "毎週１日が原則だが、４週４休の例外がある。暦月ごとの日数で判断しない。",
+   "ref": "労働基準法 第35条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73022000"
+  },
+  {
+   "id": "ai-6",
+   "number": 6,
+   "source": "AI予想",
+   "category": "労働時間・労働条件",
+   "question": "一般の週休２日制の事業場でも、労働基準法が毎週の休日として指定している曜日は日曜日である。",
+   "answer": false,
+   "explanation": "法が定めるのは休日の最低日数。休日を日曜日に固定する規定ではない。",
+   "ref": "労働基準法 第35条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73022000"
+  },
+  {
+   "id": "ai-7",
+   "number": 7,
+   "source": "AI予想",
+   "category": "労働時間・労働条件",
+   "question": "解雇予告制度が通常どおり適用される場合、解雇日の20日前に予告し、さらに10日分の平均賃金を支払えば、予告期間の要件を満たせる。",
+   "answer": true,
+   "explanation": "平均賃金を支払った日数分だけ30日の予告期間を短縮できる。解雇自体の有効性は別に判断される。",
+   "ref": "労働基準法 第20条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73022000"
+  },
+  {
+   "id": "ai-8",
+   "number": 8,
+   "source": "AI予想",
+   "category": "労働時間・労働条件",
+   "question": "就業規則の作成・届出義務が生じるのは、事業場で常時使用する労働者が10人を超えた時点である。",
+   "answer": false,
+   "explanation": "基準は常時10人以上。ちょうど10人も対象になる。",
+   "ref": "労働基準法 第89条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73022000"
+  },
+  {
+   "id": "ai-9",
+   "number": 9,
+   "source": "AI予想",
+   "category": "労働時間・労働条件",
+   "question": "通常のフルタイム勤務で、入社から６か月間継続勤務し、全労働日のちょうど８割に出勤した労働者には、法定の初回年休として10日が発生する。",
+   "answer": true,
+   "explanation": "出勤率の条件は８割以上。８割ちょうどで条件を満たす。",
+   "ref": "労働基準法 第39条",
+   "url": "https://www.mhlw.go.jp/web/t_doc?dataId=73022000"
+  },
+  {
+   "id": "ai-10",
+   "number": 10,
+   "source": "AI予想",
+   "category": "年次有給休暇",
+   "question": "法定の年次有給休暇が年10日付与されるパートタイム労働者も、年５日の取得を確保する制度の対象となる。",
+   "answer": true,
+   "explanation": "雇用区分よりも法定付与日数に着目する。10日以上なら対象。",
+   "ref": "厚労省｜年次有給休暇の時季指定",
+   "url": "https://hatarakikatakaikaku.mhlw.go.jp/salaried.html"
+  },
+  {
+   "id": "ai-11",
+   "number": 11,
+   "source": "AI予想",
+   "category": "年次有給休暇",
+   "question": "年５日の年休取得を確保する制度では、管理監督者は労働時間規制の適用除外を受けるため、対象からも外れる。",
+   "answer": false,
+   "explanation": "管理監督者でも法定付与日数が10日以上なら対象。労働時間の適用除外と区別する。",
+   "ref": "厚労省｜年次有給休暇の時季指定",
+   "url": "https://hatarakikatakaikaku.mhlw.go.jp/salaried.html"
+  },
+  {
+   "id": "ai-12",
+   "number": 12,
+   "source": "AI予想",
+   "category": "年次有給休暇",
+   "question": "基準日からの１年間に、対象者が自分で指定して３日、計画年休で２日を取得した場合、使用者がさらに時季を指定する必要はない。",
+   "answer": true,
+   "explanation": "どちらも５日に算入できる。合計５日に達しているので追加指定は不要。",
+   "ref": "厚労省｜年次有給休暇の時季指定",
+   "url": "https://hatarakikatakaikaku.mhlw.go.jp/salaried.html"
+  },
+  {
+   "id": "ai-13",
+   "number": 13,
+   "source": "AI予想",
+   "category": "年次有給休暇",
+   "question": "年５日の取得確保のために使用者が年休の時季を指定するときは、本人の意見を聴くことも、その意見を尊重することも、ともに努力義務である。",
+   "answer": false,
+   "explanation": "意見聴取は義務。その意見を尊重するよう努める点が努力義務。",
+   "ref": "厚労省｜年次有給休暇の時季指定",
+   "url": "https://hatarakikatakaikaku.mhlw.go.jp/salaried.html"
+  },
+  {
+   "id": "ai-14",
+   "number": 14,
+   "source": "AI予想",
+   "category": "年次有給休暇",
+   "question": "年休の付与基準日が従業員ごとに異なる場合でも、通常の年５日の取得義務の判定期間は全員について１月から12月までとなる。",
+   "answer": false,
+   "explanation": "原則は各人の基準日から１年間。暦年で一律に区切ると判定期間がずれる。",
+   "ref": "厚労省｜年次有給休暇の時季指定",
+   "url": "https://hatarakikatakaikaku.mhlw.go.jp/salaried.html"
+  },
+  {
+   "id": "ai-15",
+   "number": 15,
+   "source": "AI予想",
+   "category": "年次有給休暇",
+   "question": "年５日の取得確保の対象者が基準日以降に自ら年休を２日取得し、計画年休も１日取得した。ほかに取得がなければ、残り２日について使用者が時季を指定して取得させる。",
+   "answer": true,
+   "explanation": "５日から本人の取得２日と計画年休１日を差し引く。残りは２日。",
+   "ref": "厚労省｜年次有給休暇の時季指定",
+   "url": "https://hatarakikatakaikaku.mhlw.go.jp/salaried.html"
+  },
+  {
+   "id": "ai-16",
+   "number": 16,
+   "source": "AI予想",
+   "category": "活動規範・倫理",
+   "question": "産業カウンセラーが自分の専門性の限界を認識した場合でも、その範囲を超える課題は、まず自分だけで解決を試みてから他職種に協力を求めるのが倫理綱領の原則である。",
+   "answer": false,
+   "explanation": "必要性に応じて専門家と連携する。単独での試行を先に済ませるという条件はない。",
+   "ref": "日本産業カウンセラー協会｜倫理綱領 第2条",
+   "url": "https://www.counselor.or.jp/about/tabid/107/Default.aspx"
+  },
+  {
+   "id": "ai-17",
+   "number": 17,
+   "source": "AI予想",
+   "category": "活動規範・倫理",
+   "question": "相談者のライフスタイルが自分の価値観と異なる場合、産業カウンセラーは、その違いを理由に相談者を不利に扱わないようにする。",
+   "answer": true,
+   "explanation": "多様な生き方への尊重が求められる。援助者自身の価値基準への同調を求めない。",
+   "ref": "日本産業カウンセラー協会｜倫理綱領 第3条",
+   "url": "https://www.counselor.or.jp/about/tabid/107/Default.aspx"
+  },
+  {
+   "id": "ai-18",
+   "number": 18,
+   "source": "AI予想",
+   "category": "活動規範・倫理",
+   "question": "相談の過程で上司から個別に聞いた上司自身の秘密も、職務上得た関係者の秘密として守秘の対象になり得る。",
+   "answer": true,
+   "explanation": "守秘の範囲には相談者本人に加え、関係者の秘密も含まれる。",
+   "ref": "日本産業カウンセラー協会｜倫理綱領 第6条",
+   "url": "https://www.counselor.or.jp/about/tabid/107/Default.aspx"
+  },
+  {
+   "id": "ai-19",
+   "number": 19,
+   "source": "AI予想",
+   "category": "活動規範・倫理",
+   "question": "外部相談員の契約が満了し、担当ケースもすべて終結していれば、相談中に得た秘密について倫理綱領上の守秘義務は解除される。",
+   "answer": false,
+   "explanation": "面接が終結しても守秘義務は続く。契約満了は秘密を開示する根拠にならない。",
+   "ref": "日本産業カウンセラー協会｜倫理綱領 第6条",
+   "url": "https://www.counselor.or.jp/about/tabid/107/Default.aspx"
+  },
+  {
+   "id": "ai-20",
+   "number": 20,
+   "source": "AI予想",
+   "category": "活動規範・倫理",
+   "question": "企業が相談費用を全額負担する場合、費用負担の事実だけで、本人の同意がなくても人事担当者に相談内容を報告する正当な理由となる。",
+   "answer": false,
+   "explanation": "費用負担と情報開示の根拠を区別する。開示に関する同意や正当な理由を別に確認する。",
+   "ref": "日本産業カウンセラー協会｜倫理綱領 第6条",
+   "url": "https://www.counselor.or.jp/about/tabid/107/Default.aspx"
+  },
+  {
+   "id": "ai-21",
+   "number": 21,
+   "source": "AI予想",
+   "category": "活動規範・倫理",
+   "question": "専門性の維持向上にあたり、スーパービジョンは、担当事例の検討に加えて、自分の援助の質を評価し改善する機会にも位置づけられる。",
+   "answer": true,
+   "explanation": "倫理綱領は、自己の専門性を点検し高めるためにスーパービジョンの活用を促している。",
+   "ref": "日本産業カウンセラー協会｜倫理綱領 第7条",
+   "url": "https://www.counselor.or.jp/about/tabid/107/Default.aspx"
+  },
+  {
+   "id": "ai-22",
+   "number": 22,
+   "source": "AI予想",
+   "category": "活動規範・倫理",
+   "question": "倫理綱領では、研究に参加して専門性を高めることを求めている一方、得られた成果を発表することには触れていない。",
+   "answer": false,
+   "explanation": "成果を適切に発表し、分野の発展や社会に役立てることにも言及している。",
+   "ref": "日本産業カウンセラー協会｜倫理綱領 第8条",
+   "url": "https://www.counselor.or.jp/about/tabid/107/Default.aspx"
+  },
+  {
+   "id": "ai-23",
+   "number": 23,
+   "source": "AI予想",
+   "category": "活動規範・倫理",
+   "question": "職務を離れているときの行為でも、産業カウンセラー全体の信用を損なう行為として倫理上の問題になり得る。",
+   "answer": true,
+   "explanation": "職務外の行為も信用失墜に関する規定の射程に入る。",
+   "ref": "日本産業カウンセラー協会｜倫理綱領 第9条",
+   "url": "https://www.counselor.or.jp/about/tabid/107/Default.aspx"
+  },
+  {
+   "id": "ai-24",
+   "number": 24,
+   "source": "AI予想",
+   "category": "職場復帰支援",
+   "question": "厚生労働省の職場復帰支援の５段階では、最初の段階は休業者が復帰の意思を事業者に伝えた時点から始まる。",
+   "answer": false,
+   "explanation": "第１段階は休業開始時から休業中のケア。復帰意思の表明は第２段階に関わる。",
+   "ref": "厚労省｜職場復帰支援の手引き",
+   "url": "https://www.mhlw.go.jp/content/000561013.pdf"
+  },
+  {
+   "id": "ai-25",
+   "number": 25,
+   "source": "AI予想",
+   "category": "職場復帰支援",
+   "question": "主治医の復職可能との意見が、日常生活での回復を重視して出された場合、職場で必要な業務遂行能力について別途検討する余地がある。",
+   "answer": true,
+   "explanation": "生活上の回復と担当業務の要求水準を照らし合わせる必要がある。",
+   "ref": "厚労省｜職場復帰支援の手引き",
+   "url": "https://www.mhlw.go.jp/content/000561013.pdf"
+  },
+  {
+   "id": "ai-26",
+   "number": 26,
+   "source": "AI予想",
+   "category": "職場復帰支援",
+   "question": "主治医が復職可能とする診断書を提出した段階で、事業場における最終的な職場復帰の決定も済んだことになる。",
+   "answer": false,
+   "explanation": "主治医は医学的見地から意見を示し、最終決定は事業者が行う。",
+   "ref": "厚労省｜職場復帰支援の手引き",
+   "url": "https://www.mhlw.go.jp/content/000561013.pdf"
+  },
+  {
+   "id": "ai-27",
+   "number": 27,
+   "source": "AI予想",
+   "category": "職場復帰支援",
+   "question": "職場復帰支援の手引きでは、個別の支援プランを作る段階が、事業者による職場復帰の最終決定に先行する。",
+   "answer": true,
+   "explanation": "第３段階で復帰の可否を検討しプランを作成する。最終決定は第４段階。",
+   "ref": "厚労省｜職場復帰支援の手引き",
+   "url": "https://www.mhlw.go.jp/content/000561013.pdf"
+  },
+  {
+   "id": "ai-28",
+   "number": 28,
+   "source": "AI予想",
+   "category": "職場復帰支援",
+   "question": "同じ事業場の復職者全員に適用する標準的な流れを職場復帰支援プランと呼び、個人の復帰日や配慮事項を決めたものを職場復帰支援プログラムと呼ぶ。",
+   "answer": false,
+   "explanation": "用語が逆。共通の手順がプログラム、一人ひとりに合わせた内容がプラン。",
+   "ref": "厚労省｜職場復帰支援の手引き",
+   "url": "https://www.mhlw.go.jp/content/000561013.pdf"
+  },
+  {
+   "id": "ai-29",
+   "number": 29,
+   "source": "AI予想",
+   "category": "職場復帰支援",
+   "question": "職場復帰後のフォローアップには、復帰時に決めた就業上の配慮が現在も適切かを検討し、支援プランを見直すことが含まれる。",
+   "answer": true,
+   "explanation": "第５段階では、実際の勤務状況を踏まえて支援内容を再評価する。",
+   "ref": "厚労省｜職場復帰支援の手引き",
+   "url": "https://www.mhlw.go.jp/content/000561013.pdf"
+  },
+  {
+   "id": "ai-30",
+   "number": 30,
+   "source": "AI予想",
+   "category": "職場復帰支援",
+   "question": "職場復帰の可否を検討する際には、勤務時間中の作業能力に加えて、通勤時間帯に一人で安全に通勤できるかも判断材料となる。",
+   "answer": true,
+   "explanation": "通勤を含めた就労の継続可能性を検討する。手引きが示す判断基準の一例。",
+   "ref": "厚労省｜職場復帰支援の手引き",
+   "url": "https://www.mhlw.go.jp/content/000561013.pdf"
+  },
+  {
+   "id": "ai-31",
+   "number": 31,
+   "source": "AI予想",
+   "category": "職場復帰支援",
+   "question": "職場復帰支援の手引きが「通勤訓練」として例示するのは、通常の通勤経路で出社し、元の職場で一定期間試験的に勤務する方法である。",
+   "answer": false,
+   "explanation": "職場付近まで移動して過ごし帰宅するのが通勤訓練の例。職場での試験的な出勤とは区別する。",
+   "ref": "厚労省｜職場復帰支援の手引き",
+   "url": "https://www.mhlw.go.jp/content/000561013.pdf"
+  },
+  {
+   "id": "ai-32",
+   "number": 32,
+   "source": "AI予想",
+   "category": "職場復帰支援",
+   "question": "試し出勤制度は、正式な職場復帰の決定を受けてから、通常勤務に移行するまでの間に限って活用する制度である。",
+   "answer": false,
+   "explanation": "事業場が制度を整備して、正式決定の前に試みる場合もある。",
+   "ref": "厚労省｜職場復帰支援の手引き",
+   "url": "https://www.mhlw.go.jp/content/000561013.pdf"
+  },
+  {
+   "id": "ai-33",
+   "number": 33,
+   "source": "AI予想",
+   "category": "職場復帰支援",
+   "question": "職場復帰支援で扱う健康情報について、本人の同意がある場合にも、支援に必要な範囲を考えて情報量を絞ることが望ましい。",
+   "answer": true,
+   "explanation": "同意の確認と、扱う情報を必要最小限にすることは別々の配慮である。",
+   "ref": "厚労省｜職場復帰支援の手引き",
+   "url": "https://www.mhlw.go.jp/content/000561013.pdf"
+  },
+  {
+   "id": "ai-34",
+   "number": 34,
+   "source": "AI予想",
+   "category": "動機づけの内容理論",
+   "question": "ハーズバーグの二要因理論では、上司との関係が改善することと、仕事上の達成感を得ることは、いずれも動機づけ要因に分類される。",
+   "answer": false,
+   "explanation": "上司との関係は衛生要因。達成は仕事の内容にかかわる動機づけ要因。",
+   "ref": "OpenStax｜組織行動論 7.2",
+   "url": "https://openstax.org/books/organizational-behavior/pages/7-2-content-theories-of-motivation"
+  },
+  {
+   "id": "ai-35",
+   "number": 35,
+   "source": "AI予想",
+   "category": "動機づけの内容理論",
+   "question": "二要因理論に従えば、給与への不満が解消された従業員が、仕事にやりがいを感じていないという状態は矛盾なく説明できる。",
+   "answer": true,
+   "explanation": "不満を減らす条件と、積極的な満足を高める条件は異なるため、両者は併存し得る。",
+   "ref": "OpenStax｜組織行動論 7.2",
+   "url": "https://openstax.org/books/organizational-behavior/pages/7-2-content-theories-of-motivation"
+  },
+  {
+   "id": "ai-36",
+   "number": 36,
+   "source": "AI予想",
+   "category": "動機づけの内容理論",
+   "question": "職務を見直す際、同じ難易度の作業を増やすより、成果に対する責任や達成の機会を増やすほうが、ハーズバーグの職務充実の考え方に近い。",
+   "answer": true,
+   "explanation": "仕事の量や種類を増やすだけの拡大と、責任や成長の機会を組み込む充実を区別する。",
+   "ref": "OpenStax｜組織行動論 7.2",
+   "url": "https://openstax.org/books/organizational-behavior/pages/7-2-content-theories-of-motivation"
+  },
+  {
+   "id": "ai-37",
+   "number": 37,
+   "source": "AI予想",
+   "category": "動機づけの内容理論",
+   "question": "アルダーファのERG理論では、生存欲求が十分に満たされるまで、関係欲求が同時に行動を動機づけることはない。",
+   "answer": false,
+   "explanation": "複数の欲求が同時に働くことを認める。下位の充足を一律の前提にしない。",
+   "ref": "OpenStax｜組織行動論 7.2",
+   "url": "https://openstax.org/books/organizational-behavior/pages/7-2-content-theories-of-motivation"
+  },
+  {
+   "id": "ai-38",
+   "number": 38,
+   "source": "AI予想",
+   "category": "動機づけの内容理論",
+   "question": "昇進や能力開発の機会を得られず、同僚との交流を以前より強く求めるようになった状況は、ERG理論の欲求不満による退行として説明し得る。",
+   "answer": true,
+   "explanation": "成長欲求の充足が阻まれ、関係欲求が強くなるという解釈ができる。",
+   "ref": "OpenStax｜組織行動論 7.2",
+   "url": "https://openstax.org/books/organizational-behavior/pages/7-2-content-theories-of-motivation"
+  },
+  {
+   "id": "ai-39",
+   "number": 39,
+   "source": "AI予想",
+   "category": "動機づけの内容理論",
+   "question": "マクレランドの理論で、周囲の意思決定に影響を及ぼし、他者の行動を方向づけたいという欲求は、親和欲求に当たる。",
+   "answer": false,
+   "explanation": "影響力を行使したいのは権力欲求。親和欲求は人との関係を築き保ちたい欲求。",
+   "ref": "OpenStax｜組織行動論 7.2",
+   "url": "https://openstax.org/books/organizational-behavior/pages/7-2-content-theories-of-motivation"
+  },
+  {
+   "id": "ai-40",
+   "number": 40,
+   "source": "AI予想",
+   "category": "動機づけの内容理論",
+   "question": "マクレランドの達成欲求が強い人は、成功の見込みがほとんどない課題より、自分の努力が成否を左右する適度に難しい課題を好むと考えられる。",
+   "answer": true,
+   "explanation": "達成の手応えが得られ、結果に自分の工夫が反映されることが重要になる。",
+   "ref": "OpenStax｜組織行動論 7.2",
+   "url": "https://openstax.org/books/organizational-behavior/pages/7-2-content-theories-of-motivation"
+  },
+  {
+   "id": "ai-41",
+   "number": 41,
+   "source": "AI予想",
+   "category": "動機づけの内容理論",
+   "question": "マクレランドの欲求理論では、職場で重視される達成・親和・権力の各欲求の強さは生得的に決まり、その後の経験の影響は受けない。",
+   "answer": false,
+   "explanation": "これらは経験を通して獲得される欲求として説明される。",
+   "ref": "OpenStax｜組織行動論 7.2",
+   "url": "https://openstax.org/books/organizational-behavior/pages/7-2-content-theories-of-motivation"
+  },
+  {
+   "id": "ai-42",
+   "number": 42,
+   "source": "AI予想",
+   "category": "動機づけの過程・学習",
+   "question": "期待理論で、業績目標を達成すれば昇給するだろうという本人の見込みを、その昇給の誘意性と呼ぶ。",
+   "answer": false,
+   "explanation": "業績と昇給が結びつく見込みは道具性。誘意性は昇給をどれほど魅力的に感じるかを表す。",
+   "ref": "OpenStax｜組織行動論 7.3",
+   "url": "https://openstax.org/books/organizational-behavior/pages/7-3-process-theories-of-motivation"
+  },
+  {
+   "id": "ai-43",
+   "number": 43,
+   "source": "AI予想",
+   "category": "動機づけの過程・学習",
+   "question": "期待理論によれば、昇進に伴う転居を強く避けたい人にとって、昇進という結果が負の誘意性をもつことがある。",
+   "answer": true,
+   "explanation": "結果の価値は本人の評価によって決まる。会社が報奨と考えるものでも本人が望むとは限らない。",
+   "ref": "OpenStax｜組織行動論 7.3",
+   "url": "https://openstax.org/books/organizational-behavior/pages/7-3-process-theories-of-motivation"
+  },
+  {
+   "id": "ai-44",
+   "number": 44,
+   "source": "AI予想",
+   "category": "動機づけの過程・学習",
+   "question": "期待理論において「十分に練習すれば目標を達成できそうだ」という判断と、「達成しても評価には反映されないだろう」という判断は両立する。",
+   "answer": true,
+   "explanation": "努力から業績への期待が高くても、業績から報酬への結びつきは弱いと感じ得る。",
+   "ref": "OpenStax｜組織行動論 7.3",
+   "url": "https://openstax.org/books/organizational-behavior/pages/7-3-process-theories-of-motivation"
+  },
+  {
+   "id": "ai-45",
+   "number": 45,
+   "source": "AI予想",
+   "category": "動機づけの過程・学習",
+   "question": "アダムスの公平理論によれば、同じ職種の２人が同額の報酬を得ている場合、投入した労力の違いは不公平感の発生に影響しない。",
+   "answer": false,
+   "explanation": "自分と比較対象の投入に対する成果の比を比べる。報酬額だけでは公平感は決まらない。",
+   "ref": "OpenStax｜組織行動論 7.3",
+   "url": "https://openstax.org/books/organizational-behavior/pages/7-3-process-theories-of-motivation"
+  },
+  {
+   "id": "ai-46",
+   "number": 46,
+   "source": "AI予想",
+   "category": "動機づけの過程・学習",
+   "question": "自分の貢献に比して報酬が少ないと感じた従業員が作業量を減らすことは、公平理論では、投入を調整して不公平感を軽減しようとする反応と解釈できる。",
+   "answer": true,
+   "explanation": "報酬を変えるほか、自分の投入を減らすことも比率を調整する一つの方法となる。",
+   "ref": "OpenStax｜組織行動論 7.3",
+   "url": "https://openstax.org/books/organizational-behavior/pages/7-3-process-theories-of-motivation"
+  },
+  {
+   "id": "ai-47",
+   "number": 47,
+   "source": "AI予想",
+   "category": "動機づけの過程・学習",
+   "question": "提出が遅れるたびに注意を受け、その結果、提出の遅れが減った。遅れる行動に着目すると、これは負の強化の例である。",
+   "answer": false,
+   "explanation": "注意が加わり対象行動が減ったので正の罰に当たる。強化では対象行動が増える。",
+   "ref": "OpenStax｜組織行動論 7.3",
+   "url": "https://openstax.org/books/organizational-behavior/pages/7-3-process-theories-of-motivation"
+  },
+  {
+   "id": "ai-48",
+   "number": 48,
+   "source": "AI予想",
+   "category": "動機づけの過程・学習",
+   "question": "作業記録を入力すると鳴り続けていた警告音が止まり、その結果、入力する行動が増えた。この入力行動には負の強化が働いたと考えられる。",
+   "answer": true,
+   "explanation": "不快刺激が取り除かれ、直前の行動が増えた。負は刺激の除去、強化は行動の増加を表す。",
+   "ref": "OpenStax｜組織行動論 7.3",
+   "url": "https://openstax.org/books/organizational-behavior/pages/7-3-process-theories-of-motivation"
+  },
+  {
+   "id": "ai-49",
+   "number": 49,
+   "source": "AI予想",
+   "category": "動機づけの過程・学習",
+   "question": "製品を10個仕上げるたびに報奨を与える方法は、強化までに要した時間が毎回異なるので、変動間隔スケジュールに分類される。",
+   "answer": false,
+   "explanation": "強化の条件は一定の反応数なので固定比率。経過時間のばらつきには左右されない。",
+   "ref": "OpenStax｜組織行動論 7.3",
+   "url": "https://openstax.org/books/organizational-behavior/pages/7-3-process-theories-of-motivation"
+  },
+  {
+   "id": "ai-50",
+   "number": 50,
+   "source": "AI予想",
+   "category": "動機づけの過程・学習",
+   "question": "従業員が改善案を出すたびに上司が注目し、提案が増えた。この場合、上司に提案を増やす意図がなかったとしても、注目は正の強化子として働いた可能性がある。",
+   "answer": true,
+   "explanation": "強化かどうかは、与え手の意図よりも、その後の行動頻度に及ぼす効果から判断する。",
+   "ref": "OpenStax｜組織行動論 7.3",
+   "url": "https://openstax.org/books/organizational-behavior/pages/7-3-process-theories-of-motivation"
+  }
+ ]
+};
 function el(id){return document.getElementById(id)}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function show(id){['home','quiz','result'].forEach(x=>el(x).classList.toggle('hidden',x!==id))}
@@ -195,49 +724,129 @@ function truthValue(v){
  return null;
 }
 
+let state={questions:[],history:{},recent:[],version:0},scope=0,queue=[],pos=0,session=[],mock=false,deadline,clock,picks=[],flags=[],doubts=[],ended=false
+const ai=q=>/^ai-\d+$/.test(q.id), h=q=>state.history[q.id]||{}, txt=(k,t)=>el(k).textContent=t, visible=(k,on)=>el(k).classList.toggle('hidden',!on), rate=(a,n)=>n?Math.round(a/n*100)+'%':'—'
+function check(s){
+ if(!Array.isArray(s.questions)||!s.history||typeof s.history!=='object'||Array.isArray(s.history)||new Set(s.questions.map(q=>String(q.id))).size!==s.questions.length||s.questions.some(q=>!/^([1-9]\d*|ai-\d+)$/.test(q.id)||typeof q.question!=='string'||!q.question.trim()||typeof q.answer!=='boolean'||(ai(q)&&q.source!=='AI予想'))||Object.values(s.history).some(v=>!v||!Number.isSafeInteger(v.count)||v.count<0||(v.wrongCount!=null&&(!Number.isSafeInteger(v.wrongCount)||v.wrongCount<0||v.wrongCount>v.count)))||(s.recent&&!Array.isArray(s.recent)))throw Error('記録の形式を確認してください')
+}
+function normalizeState(){state.recent??=[];state.version??=0;for(const v of Object.values(state.history)){v.wrongCount??=v.lastCorrect===false?1:0;v.everWrong??=v.wrongCount>0}}
+const storeKey=KEY+'_07_fallback'
+function transaction(raw){return new Promise((ok,bad)=>{const t=db.transaction(DBSTORE,raw?'readwrite':'readonly'),s=t.objectStore(DBSTORE),r=raw?s.put(raw,'main'):s.get('main');t.oncomplete=()=>ok(r.result);t.onabort=()=>bad(t.error)})}
+function save(){
+ state.modified=Date.now();const raw=JSON.stringify(state)
+ writeChain=writeChain.then(async()=>{
+ try{if(db)await transaction(raw);else localStorage.setItem(storeKey,raw)
+ txt('storageStatus',db?'✓ 端末内に保存済み':'簡易保存中 ・ バックアップ推奨');return true}
+ catch{try{localStorage.setItem(storeKey,raw);txt('storageStatus','簡易保存中 ・ バックアップ推奨');return true}catch{txt('storageStatus','保存失敗 ・ バックアップしてください');alert('端末に保存できません。メニューからバックアップしてください。');return false}}
+ });return writeChain
+}
+function merge(feed){
+ if(!Number.isSafeInteger(feed.version)||feed.version<1||!Array.isArray(feed.questions)||feed.questions.length<50)throw Error()
+ if(feed.version<=state.version&&state.questions.some(ai))return 0
+ check({...feed,history:{}});validateQuestions(feed.questions)
+ const m=new Map(state.questions.filter(ai).map(q=>[q.id,q])),n=m.size
+ for(const q of feed.questions){if(!ai(q)||q.id!=='ai-'+q.number||!q.explanation||!q.category||!q.ref||!/^https:\/\//.test(q.url))throw Error();m.set(q.id,q)}
+ state.questions=state.questions.filter(q=>!ai(q)).concat([...m.values()]);state.version=feed.version;return m.size-n
+}
+async function initStorage(){
+ try{
+ try{db=await new Promise((ok,bad)=>{let r=indexedDB.open(DBNAME,1);r.onupgradeneeded=()=>r.result.createObjectStore(DBSTORE);r.onsuccess=()=>ok(r.result);r.onerror=r.onblocked=bad})}catch{db=null}
+ let old=db?JSON.parse(await transaction()||'null'):null
+ try{let alt=JSON.parse(localStorage.getItem(storeKey)||'null');if(alt&&(!old||alt.modified>=(old.modified||0)))old=alt;old??=JSON.parse(localStorage.getItem(KEY)||'null')}catch{}
+ if(old){check(old);state=old;normalizeState()}
+ let added=merge(bundled),msg='同梱版'
+ if(/^https?:$/.test(location.protocol)){
+ try{let r=await fetch('./questions.json',{cache:'no-store',signal:AbortSignal.timeout(4000)});if(!r.ok)throw Error();added+=merge(await r.json());msg='更新確認済み'}catch{msg='更新を確認できず、保存済み・同梱分を使用'}
+ }
+ await save();txt('sync','AI予想 '+state.questions.filter(ai).length+'問 ・ '+msg+(added?'（＋'+added+'問）':''));refresh();document.querySelector('main').inert=false
+ }catch(e){txt('storageStatus','読込エラー。既存データへの書き込みを停止しました。'+e.message)}
+}
+const scoped=()=>state.questions.filter(q=>scope===2||(scope===0?ai(q):!ai(q)&&!q.manual&&String(q.source).includes('公式')))
+function candidates(){
+ const m=el('mode').value,c=el('category').value
+ return scoped().filter(q=>{const v=h(q),w=v.wrongCount||0,n=v.count||0;return(c==='all'||q.category===c)&&({all:true,weak:v.everWrong||w>0,unanswered:!n,last:v.lastCorrect===false,twice:w>=2,below:w*2>n,never:n&&n===w,unsure:v.unsure,priority:true})[m]})
+}
+const tabs=[...el('scope').children]
+tabs.forEach((b,i)=>b.onclick=()=>{scope=i;el('category').value='all';refresh()})
 function refresh(){
- const selected=el('category').value;
- const cats=[...new Set(state.questions.map(q=>q.category||'未分類'))].sort();
- el('category').innerHTML='<option value="all">すべての分野</option>'+cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
- if(cats.includes(selected))el('category').value=selected;
- const histories=state.questions.map(q=>state.history[q.id]).filter(Boolean), answered=histories.length;
- const total=histories.reduce((n,h)=>n+(h.count||0),0), correct=histories.reduce((n,h)=>n+Math.max(0,(h.count||0)-(h.wrongCount||0)),0);
- el('totalLabel').textContent=`${state.questions.length}問登録`;el('dataCount').textContent=`${state.questions.length}問`;
- el('answeredStat').textContent=answered;el('accuracyStat').textContent=total?Math.round(correct/total*100)+'%':'—';
- el('weakStat').textContent=histories.filter(h=>h.everWrong||h.wrongCount>0).length;
- el('totalWrongStat').textContent=histories.reduce((n,h)=>n+(Number(h.wrongCount)||0),0);
+ const pool=scoped(),selected=el('category').value,cats=[...new Set(pool.map(q=>q.category))].sort()
+ tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===scope))
+ el('category').replaceChildren(new Option('すべての分野','all'),...cats.map(c=>new Option(c,c)))
+ if(cats.includes(selected))el('category').value=selected
+ const hs=pool.map(h),sum=k=>hs.reduce((a,v)=>a+(v[k]||0),0),n=sum('count'),w=sum('wrongCount'),ids=new Set(pool.map(q=>String(q.id))),recent=state.recent.filter(x=>ids.has(String(x.id))).slice(-100)
+ txt('totalLabel',pool.length+'問');txt('dataCount','全'+state.questions.length+'問');txt('answeredStat',hs.filter(v=>v.count).length);txt('totalWrongStat',w);txt('accuracyStat',rate(n-w,n));txt('weakStat',hs.filter(v=>v.everWrong).length);txt('recent',rate(recent.filter(v=>v.correct).length,recent.length));txt('unsure',hs.filter(v=>v.unsure&&v.lastCorrect).length)
+ limits()
 }
-function begin(weakOnly=false,shuffle=false){
- const cat=el('category').value, mode=weakOnly?'weak':el('mode').value, limit=el('questionLimit').value;
- queue=state.questions.filter(q=>(cat==='all'||q.category===cat)&&(mode!=='weak'||state.history[q.id]?.everWrong||state.history[q.id]?.wrongCount>0)&&(mode!=='unanswered'||!state.history[q.id]));
- if(shuffle){for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}}
- else queue.sort((a,b)=>{const x=Number(a.number),y=Number(b.number);return Number.isFinite(x)&&x>0&&Number.isFinite(y)&&y>0?x-y:(Number.isFinite(x)&&x>0?-1:Number.isFinite(y)&&y>0?1:String(a.id).localeCompare(String(b.id)))});
- if(limit!=='all')queue=queue.slice(0,Number(limit));
- pos=0;session=[];if(!queue.length){alert('該当する問題がありません。');return}show('quiz');render();
+function limits(){
+ const n=candidates().length
+ txt('eligible',n?'対象 '+n+'問 ・ 通常演習は指定数と対象数の少ない方で終了':'該当なし。条件を変更するか、下の管理欄からExcelを追加してください。')
+ el('start').disabled=!n||el('mode').value==='priority';el('shuffle').disabled=!n;el('exam').disabled=n<150
+ txt('exam','模試 150問 / 90分'+(n<150?'（あと'+(150-n)+'問）':' ・ ランダム'))
 }
+el('category').onchange=el('mode').onchange=limits
+function begin(random,exam=false,retry=null){
+ queue=retry||candidates();if(!queue.length)return
+ if(exam&&(queue.length<150||!confirm('150問を90分で解きます。未回答は誤答扱いです。途中で閉じると模試は破棄されます。')))return
+ if(random){
+ queue=queue.map(q=>({q,key:-Math.log(1-Math.random())/(el('mode').value==='priority'&&!exam?1+Math.min(5,h(q).wrongCount||0)+(h(q).unsure?2:0):1)})).sort((a,b)=>a.key-b.key).map(x=>x.q)
+ }else if(!retry)queue.sort((a,b)=>(+a.number||Infinity)-(+b.number||Infinity))
+ if(!retry)queue=queue.slice(0,exam?150:Number(el('questionLimit').value)||queue.length)
+ mock=exam;ended=false;pos=0;session=[];picks=[];flags=[];doubts=[];show('quiz');render()
+ if(mock){deadline=Date.now()+5400000;clock=setInterval(tick,250);tick()}
+}
+function tick(){if(!mock||ended)return;let t=Math.ceil((deadline-Date.now())/1000);if(t<=0)return finish();txt('timer','残り '+Math.floor(t/60)+'分 '+String(t%60).padStart(2,'0')+'秒')}
+document.addEventListener('visibilitychange',tick)
+const label=q=>(ai(q)?'AI予想':q.source||'手入力')+(q.number?' No.'+q.number:'')
+function stats(q){txt('wrongHistory','累計誤答 '+(h(q).wrongCount||0)+'回　／　回答 '+(h(q).count||0)+'回')}
 function render(){
- const q=queue[pos];el('categoryLabel').textContent=q.category+' ・ '+(q.source||'出典未設定');
- el('counter').textContent=`${pos+1} / ${queue.length}`;el('questionNumber').textContent=q.number?`問題集 No.${q.number}（今回 ${pos+1}問目）`:`今回 第${pos+1}問（問題集番号なし）`;
- const h=state.history[q.id];el('wrongHistory').textContent=`この問題の累計誤答：${h?.wrongCount??0}回 / 回答：${h?.count||0}回`;
- el('questionText').textContent=q.question;el('progress').style.width=(pos/queue.length*100)+'%';
- el('feedback').className='feedback hidden';el('feedback').textContent='';
- el('trueBtn').disabled=false;el('falseBtn').disabled=false;el('next').disabled=true;
- el('next').textContent=pos===queue.length-1?'結果を見る':'次の問題へ →';
+ let q=queue[pos];txt('categoryLabel',q.category);txt('counter',(pos+1)+' / '+queue.length);txt('questionNumber',label(q));txt('questionText',q.question);stats(q)
+ visible('wrongHistory',!mock);visible('flagWrap',mock);visible('examTools',mock);visible('timer',mock);visible('feedback',false)
+ el('doubt').checked=!!doubts[pos];el('doubt').disabled=false;el('flag').checked=!!flags[pos];el('prev').disabled=!pos
+ for(const [id,v] of [['trueBtn',true],['falseBtn',false]]){el(id).disabled=false;el(id).setAttribute('aria-pressed',picks[pos]===v)}
+ el('next').disabled=!mock;txt('next',pos+1<queue.length?'次の問題へ →':mock?'採点へ':'結果を見る')
+ progress();scrollTo(0,0)
 }
-function answer(value){
- const q=queue[pos], correct=value===q.answer, previous=state.history[q.id]||{};
- state.history[q.id]={lastCorrect:correct,everWrong:previous.everWrong||!correct,lastAnswer:value,answeredAt:new Date().toISOString(),count:(previous.count||0)+1,wrongCount:(previous.wrongCount||0)+(!correct?1:0)};
- save();session.push({q,correct});el('trueBtn').disabled=true;el('falseBtn').disabled=true;el('next').disabled=false;
- el('feedback').className='feedback '+(correct?'correct':'incorrect');
- el('wrongHistory').textContent=`この問題の累計誤答：${state.history[q.id].wrongCount}回 / 回答：${state.history[q.id].count}回`;
- el('feedback').innerHTML=`<h3>${correct?'✓ 正解！':'× 不正解'}</h3><p><b>正答：${q.answer?'○ 正しい':'× 誤り'}</b></p><p>${escapeHtml(q.explanation||'解説は未登録です。')}</p>`;refresh();
+function progress(){
+ const n=picks.filter(v=>v!==undefined).length;el('progress').style.width=(100*n/queue.length)+'%'
+ if(!mock)return
+ txt('summary','問題一覧　未回答 '+(queue.length-n)+' ／ 見直し '+flags.filter(Boolean).length+'（黄）')
+ el('nav').replaceChildren(...queue.map((q,i)=>{const b=document.createElement('button');b.textContent=(i+1)+(picks[i]===undefined?'・':'');b.className=flags[i]?'flag':picks[i]===undefined?'empty':'';b.onclick=()=>{pos=i;render()};return b}))
 }
-function next(){if(pos<queue.length-1){pos++;render()}else finish()}
-function finish(){show('result');const n=session.length,c=session.filter(x=>x.correct).length;el('resultCount').textContent=n;el('resultCorrect').textContent=c;el('resultRate').textContent=n?Math.round(c/n*100)+'%':'0%';el('progress').style.width='100%'}
-el('start').onclick=()=>begin();el('shuffle').onclick=()=>begin(false,true);
-el('trueBtn').onclick=()=>answer(true);el('falseBtn').onclick=()=>answer(false);el('next').onclick=next;
-el('quit').onclick=()=>{show('home');refresh()};el('backHome').onclick=()=>{show('home');refresh()};
-el('reviewWrong').onclick=()=>{const missed=new Set(session.filter(x=>!x.correct).map(x=>x.q.id));if(!missed.size){alert('今回、間違えた問題はありませんでした！');return}queue=state.questions.filter(q=>missed.has(q.id));pos=0;session=[];show('quiz');render()};
+function record(q,i){
+ const correct=picks[i]===q.answer,v=h(q),unsure=!!doubts[i]
+ state.history[q.id]={count:(v.count||0)+1,wrongCount:(v.wrongCount||0)+Number(!correct),lastCorrect:correct,lastAnswer:picks[i]??null,everWrong:v.everWrong||!correct,answeredAt:new Date().toISOString(),unsure}
+ state.recent.push({id:q.id,correct});state.recent=state.recent.slice(-5000);session.push({q,correct,unsure,i});return correct
+}
+function detail(box,q){
+ const p=document.createElement('p');p.textContent='正答 '+(q.answer?'○':'×')+'　'+(q.explanation||'解説未登録');box.append(p)
+ if(ai(q)&&/^https:\/\/(www\.mhlw\.go\.jp|www\.counselor\.or\.jp|openstax\.org|hatarakikatakaikaku\.mhlw\.go\.jp)\//.test(q.url)){let a=document.createElement('a');a.href=q.url;a.textContent=q.ref;a.target='_blank';a.rel='noreferrer';box.append(a)}
+}
+function answer(v){
+ if(ended||(!mock&&picks[pos]!==undefined))return
+ if(mock&&Date.now()>=deadline)return finish()
+ picks[pos]=v;progress()
+ if(mock)return render()
+ const q=queue[pos],c=record(q,pos);save();stats(q)
+ el('trueBtn').disabled=el('falseBtn').disabled=el('doubt').disabled=true;el('next').disabled=false
+ const box=el('feedback');box.className='feedback '+(c?'correct':'incorrect');box.textContent=c?'正解！':'不正解';detail(box,q)
+}
+function finish(){
+ if(ended)return
+ ended=true;clearInterval(clock);if(mock){queue.forEach(record);save()}
+ const wrong=session.filter(x=>!x.correct),n=session.length,c=n-wrong.length
+ txt('resultCount',n);txt('resultCorrect',c);txt('resultRate',rate(c,n));txt('score',(mock?(c>=120?'80％到達':'80％未満')+' ・ 未回答 '+(n-picks.filter(x=>x!==undefined).length)+'問 ／ ':'')+'誤答 '+wrong.length+'問 ・ 自信なし '+session.filter(x=>x.unsure).length+'問')
+ el('reviewWrong').disabled=!wrong.length
+ el('reviewList').replaceChildren(...session.filter(x=>mock||!x.correct||x.unsure).map(({q,i,correct,unsure})=>{const d=document.createElement('details'),s=document.createElement('summary');s.textContent=(i+1)+'. '+label(q)+'　'+(picks[i]===undefined?'未回答':correct?'正解':'誤答')+(unsure?'／自信なし':'')+(flags[i]?'／見直し':'');d.append(s,document.createTextNode(q.question));detail(d,q);return d}))
+ show('result');scrollTo(0,0)
+}
+el('flag').onchange=e=>{flags[pos]=e.target.checked;progress()};el('doubt').onchange=e=>doubts[pos]=e.target.checked
+el('start').onclick=()=>begin(false);el('shuffle').onclick=()=>begin(true);el('exam').onclick=()=>begin(true,true)
+el('trueBtn').onclick=()=>answer(true);el('falseBtn').onclick=()=>answer(false)
+el('submit').onclick=()=>{if(confirm('未回答 '+(queue.length-picks.filter(v=>v!==undefined).length)+'問を含めて採点しますか？'))finish()}
+el('next').onclick=()=>{if(pos+1<queue.length){pos++;render()}else if(mock)el('submit').click();else finish()}
+el('prev').onclick=()=>{if(pos>0){pos--;render()}}
+el('quit').onclick=el('backHome').onclick=()=>{if(mock&&!ended&&!confirm('今回の模試を破棄しますか？'))return;clearInterval(clock);mock=false;show('home');refresh();scrollTo(0,0)}
+el('reviewWrong').onclick=()=>begin(false,false,session.filter(x=>!x.correct).map(x=>x.q))
 function normalizedText(s){return String(s||'').trim().replace(/\s+/g,' ')}
 function stableKey(q){return q.number!==null&&q.number!==undefined&&String(q.number).trim()!==''&&q.source?String(q.source).trim()+'\u0001'+String(q.number).trim():null}
 function validateQuestions(items){const seen=new Set();for(const q of items){if(!q.question||typeof q.answer!=='boolean')throw Error('問題文または正答に不備があります');const k=stableKey(q);if(k){if(seen.has(k))throw Error('同じ出典と問題番号が重複しています：'+q.source+' No.'+q.number);seen.add(k)}}}
@@ -246,10 +855,10 @@ el('addQuestion').onclick=async()=>{
  if(state.questions.some(q=>normalizedText(q.question)===normalizedText(question))){alert('同じ問題文が登録済みです。');return}
  const id=Math.max(0,...state.questions.map(q=>Number(q.id)||0))+1;
  state.questions.push({id,category,question,answer:el('newAnswer').value==='true',explanation:el('newExplanation').value.trim(),source:el('newSource').value,manual:true});
- await save();el('newCategory').value='';el('newQuestion').value='';el('newExplanation').value='';refresh();alert('問題を追加しました。');
+ const saved=await save();scope=2;refresh();if(!saved)return;el('newCategory').value='';el('newQuestion').value='';el('newExplanation').value='';refresh();alert('問題を追加しました。');
 };
 el('export').onclick=()=>{
- const blob=new Blob([JSON.stringify({...state,backupVersion:'0.6',exportedAt:new Date().toISOString()},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ const blob=new Blob([JSON.stringify({...state,backupVersion:'0.7',exportedAt:new Date().toISOString()},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='industrial-counselor-quiz-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
 };
 el('excelFile').onchange=async e=>{
@@ -266,8 +875,8 @@ el('excelFile').onchange=async e=>{
    const number=ni>=0?String(row[ni]??'').trim():'';
    imported.push({category:ci>=0?String(row[ci]??'').trim()||'未分類':'未分類',question,answer,explanation:ei>=0?String(row[ei]??'').trim():'',source:si>=0?String(row[si]??'').trim()||'公式問題集':'公式問題集',number:number||null});
   }
-  if(!imported.length)throw Error('読み込める問題がありません');validateQuestions(imported);
-  const current=state.questions, used=new Set(), updates=[], additions=[], ambiguous=[];
+  if(imported.some(q=>q.source==='AI予想'))throw Error('出典「AI予想」は自動配信用です');if(!imported.length)throw Error('読み込める問題がありません');validateQuestions(imported);
+  const current=state.questions.filter(q=>!String(q.id).startsWith("ai-")), used=new Set(), updates=[], additions=[], ambiguous=[];
   for(const q of imported){
    const key=stableKey(q);
    let old=key?current.find(x=>stableKey(x)===key):null;
@@ -281,19 +890,21 @@ el('excelFile').onchange=async e=>{
   if(!confirm(`Excel ${imported.length}問を確認しました。\n新規追加：${additions.length}問\n既存問題の内容更新：${changed}問\n変更なし：${updates.length-changed}問\nExcelに含まれない既存問題：${retained}問（残します）\n\n学習履歴は維持して反映します。よろしいですか？`))return;
   for(const {old,q} of updates)Object.assign(old,q);
   let nextId=Math.max(0,...current.map(q=>Number(q.id)||0))+1;
-  for(const q of additions)current.push({...q,id:nextId++});
-  await save();refresh();alert(`読み込み完了：${additions.length}問追加、${changed}問更新。学習履歴は保持しました。`);
+  for(const q of additions)state.questions.push({...q,id:nextId++});
+  const saved=await save();scope=2;refresh();if(!saved)return;alert(`読み込み完了：${additions.length}問追加、${changed}問更新。学習履歴は保持しました。`);
  }catch(err){alert('Excelの読み込みに失敗しました。\n'+(err.message||'ファイル形式を確認してください'))}finally{e.target.value=''}
 };
 el('importFile').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
  try{
   const data=JSON.parse(await file.text());if(!Array.isArray(data.questions)||!data.history||typeof data.history!=='object')throw Error('バックアップの形式が違います');
-  validateQuestions(data.questions);
+  validateQuestions(data.questions);check(data);
   if(!confirm('現在の問題・学習記録をバックアップの内容で置き換えます。よろしいですか？'))return;
-  state={questions:data.questions,history:data.history};normalizeState();await save();refresh();alert('バックアップを復元しました。');
+  const active=state.questions.filter(ai),v=state.version;
+  state={questions:data.questions,history:data.history,recent:data.recent||[],version:data.version||0};
+  if(v>=state.version){state.questions=state.questions.filter(q=>!ai(q)).concat(active);state.version=v}normalizeState();const saved=await save();scope=2;refresh();if(!saved)return;alert('バックアップを復元しました。');
  }catch(err){alert('復元に失敗しました。'+(err.message||'JSON形式を確認してください'))}finally{e.target.value=''}
 };
-initStorage();
+document.querySelector("main").inert=true;initStorage();
 </script>
 </body></html>

@@ -38,14 +38,14 @@ body{background:#f1f6f5;color:#183833}header{margin:10px 0 18px}header:before{co
 </head>
 <body>
 <main>
-<header><h1>産業カウンセラー Quiz</h1><span class="tag">v0.7.1</span></header>
+<header><h1>産業カウンセラー Quiz</h1><span class="tag">v0.7.2</span></header>
 
 <div id="storageStatus" class="small" role="status" style="margin:-10px 0 14px">保存領域を確認中…</div>
 <div id="sync" role="status" class="small"></div><section id="home" class="panel">
  <div class="row"><b>学習メニュー</b><span class="muted" id="totalLabel"></span></div>
  <div id="scope"><button>AI予想</button><button>公式問題集</button><button>すべて</button></div>
  <div id="localNote" class="hidden" style="padding:12px;background:#fff6de;border-radius:12px"><div class="small" id="localText"></div><button type="button" style="margin-top:8px" class="green" id="loadLocal">公式のExcelを読み込む</button></div>
- <div class="field hidden" id="batchField"><label for="batch">予想問題の配信回</label><select id="batch"><option value="all">すべての回</option><option value="2">第２弾（51〜100）</option><option value="1">第１弾（1〜50）</option></select></div>
+ <div class="field hidden" id="batchField"><label for="batch">予想問題の配信回</label><select id="batch"><option value="all">すべての回</option><option value="3">第３弾（101〜150）</option><option value="2">第２弾（51〜100）</option><option value="1">第１弾（1〜50）</option></select></div>
  <div class="field"><label for="category">出題する分野</label><select id="category"><option value="all">すべての分野</option></select></div>
  <div class="field"><label for="mode">出題範囲</label><select id="mode"><option value="all">すべての問題</option><option value="weak">過去に間違えた問題だけ</option><option value="unanswered">未回答の問題だけ</option><option value="last">直近の回答が不正解</option><option value="twice">累計２回以上の誤答</option><option value="below">正答率50％未満（回答済み）</option><option value="never">正解経験なし（回答済み）</option><option value="unsure">前回「自信なし」</option><option value="priority">苦手優先ランダム</option></select></div>
  <div class="field"><label for="questionLimit">1セットの問題数</label><select id="questionLimit"><option value="10">10問</option><option value="50">50問</option><option value="100">100問</option><option value="all">登録済みの全問題</option></select></div>
@@ -100,7 +100,7 @@ const KEY='industrialCounselorQuiz_v1';
 const DBNAME='industrialCounselorQuiz_v06', DBSTORE='snapshot';
 let db=null, persistMode='indexeddb', writeChain=Promise.resolve();
 const bundled={
- "version": 2,
+ "version": 3,
  "questions": [
   {
    "id": "ai-1",
@@ -1201,6 +1201,556 @@ const bundled={
    "source": "AI予想",
    "ref": "O*NET｜RIASECの６領域",
    "url": "https://www.onetcenter.org/dl_tools/ipsf/IP_Score_Report_Starter.pdf"
+  },
+  {
+   "id": "ai-101",
+   "number": 101,
+   "source": "AI予想",
+   "category": "集団とリーダーシップ",
+   "question": "職場集団の規範とは、構成員の行動に関する基準のうち、管理者が明文化し、違反に対する制裁を就業規則に定めたものをいう。",
+   "answer": false,
+   "explanation": "明文化は要件ではない。新人が周囲の反応を手掛かりに身につける暗黙の行動基準も集団規範になり得る。",
+   "ref": "OpenStax｜組織行動論 9.2",
+   "url": "https://openstax.org/books/organizational-behavior/pages/9-2-work-group-structure"
+  },
+  {
+   "id": "ai-102",
+   "number": 102,
+   "source": "AI予想",
+   "category": "集団とリーダーシップ",
+   "question": "メンバー間の結びつきが強い集団ほど、会社の掲げる生産目標に集団が反発している場合には、低い生産水準が維持されることがある。",
+   "answer": true,
+   "explanation": "凝集性が高いと集団の基準に沿って行動しやすい。その基準と会社の目標が一致するかが鍵になる。",
+   "ref": "OpenStax｜組織行動論 9.2",
+   "url": "https://openstax.org/books/organizational-behavior/pages/9-2-work-group-structure"
+  },
+  {
+   "id": "ai-103",
+   "number": 103,
+   "source": "AI予想",
+   "category": "集団とリーダーシップ",
+   "question": "作業班の全員が担当する役割を理解していても、その班に所属し続けたいという気持ちが弱いことはあり得る。",
+   "answer": true,
+   "explanation": "役割の明確さと集団凝集性は別の性質である。役割の理解だけから集団への魅力の強さは判断できない。",
+   "ref": "OpenStax｜組織行動論 9.2",
+   "url": "https://openstax.org/books/organizational-behavior/pages/9-2-work-group-structure"
+  },
+  {
+   "id": "ai-104",
+   "number": 104,
+   "source": "AI予想",
+   "category": "集団とリーダーシップ",
+   "question": "オハイオ州立大学のリーダーシップ研究でいう構造づくりには、分担を明らかにし、仕事の進め方や期限を具体的に示す行動が含まれる。",
+   "answer": true,
+   "explanation": "構造づくりでは、目標達成に向けて役割や手順などを組み立てる。",
+   "ref": "OpenStax｜組織行動論 12.5",
+   "url": "https://openstax.org/books/organizational-behavior/pages/12-5-behavioral-approaches-to-leadership"
+  },
+  {
+   "id": "ai-105",
+   "number": 105,
+   "source": "AI予想",
+   "category": "集団とリーダーシップ",
+   "question": "オハイオ州立大学の研究では、配慮と構造づくりは一つの尺度の両端に位置するため、両方が高いリーダーは理論上想定されない。",
+   "answer": false,
+   "explanation": "二つの行動は別の次元で捉える。部下を気遣いながら手順も明確にするリーダーを記述できる。",
+   "ref": "OpenStax｜組織行動論 12.5",
+   "url": "https://openstax.org/books/organizational-behavior/pages/12-5-behavioral-approaches-to-leadership"
+  },
+  {
+   "id": "ai-106",
+   "number": 106,
+   "source": "AI予想",
+   "category": "集団とリーダーシップ",
+   "question": "ブレイクとムートンのマネジリアル・グリッドで、座標の第１の数が生産への関心を、第２の数が人間への関心を表すとき、（1,9）は人間への関心が相対的に高い型である。",
+   "answer": true,
+   "explanation": "生産への関心が１、人間への関心が９。数値は実際の生産高や満足度を表しているわけではない。",
+   "ref": "OpenStax｜組織行動論 12.5",
+   "url": "https://openstax.org/books/organizational-behavior/pages/12-5-behavioral-approaches-to-leadership"
+  },
+  {
+   "id": "ai-107",
+   "number": 107,
+   "source": "AI予想",
+   "category": "集団とリーダーシップ",
+   "question": "フィードラーのLPC尺度では、部下が上司の行動を評定し、その平均値から上司と部下の関係の良好さを測る。",
+   "answer": false,
+   "explanation": "評定するのはリーダー自身。最も一緒に仕事をしにくかった相手をどう捉えるかを尋ねる。",
+   "ref": "OpenStax｜組織行動論 12.6",
+   "url": "https://openstax.org/books/organizational-behavior/pages/12-6-situational-contingency-approaches-to-leadership"
+  },
+  {
+   "id": "ai-108",
+   "number": 108,
+   "source": "AI予想",
+   "category": "集団とリーダーシップ",
+   "question": "フィードラーの理論では、最も一緒に仕事をしにくかった相手を比較的好意的に評定するリーダーは、一般に関係志向型とされる。",
+   "answer": true,
+   "explanation": "好意的な評定は高LPCに対応する。低LPCは課題志向型と解釈される。",
+   "ref": "OpenStax｜組織行動論 12.6",
+   "url": "https://openstax.org/books/organizational-behavior/pages/12-6-situational-contingency-approaches-to-leadership"
+  },
+  {
+   "id": "ai-109",
+   "number": 109,
+   "source": "AI予想",
+   "category": "集団とリーダーシップ",
+   "question": "フィードラーの状況適合理論で状況の有利さを決める３要因は、リーダーとメンバーの関係、課題の構造化の程度、メンバーの達成欲求である。",
+   "answer": false,
+   "explanation": "３番目はリーダーが職位に伴って持つ権限の強さ。部下の達成欲求はこの３要因に含まれない。",
+   "ref": "OpenStax｜組織行動論 12.6",
+   "url": "https://openstax.org/books/organizational-behavior/pages/12-6-situational-contingency-approaches-to-leadership"
+  },
+  {
+   "id": "ai-110",
+   "number": 110,
+   "source": "AI予想",
+   "category": "集団とリーダーシップ",
+   "question": "フィードラーのモデルでは、課題志向型のリーダーにとって最も高い有効性が予測されるのは、状況が中程度に有利な場合である。",
+   "answer": false,
+   "explanation": "モデル上、中程度では関係志向型が有効と予測される。課題志向型が有効なのは両極の状況である。",
+   "ref": "OpenStax｜組織行動論 12.6",
+   "url": "https://openstax.org/books/organizational-behavior/pages/12-6-situational-contingency-approaches-to-leadership"
+  },
+  {
+   "id": "ai-111",
+   "number": 111,
+   "source": "AI予想",
+   "category": "集団とリーダーシップ",
+   "question": "パス・ゴール理論において、部下から業務改善案を聴き、意思決定にその意見を取り入れようとする行動は、最終決定を上司が行う場合にも参加型に当たり得る。",
+   "answer": true,
+   "explanation": "参加の要点は部下に相談し、意見を考慮すること。最終決定権の委譲までは要しない。",
+   "ref": "OpenStax｜組織行動論 12.6",
+   "url": "https://openstax.org/books/organizational-behavior/pages/12-6-situational-contingency-approaches-to-leadership"
+  },
+  {
+   "id": "ai-112",
+   "number": 112,
+   "source": "AI予想",
+   "category": "集団とリーダーシップ",
+   "question": "パス・ゴール理論で、難しい目標を設定したうえで、部下にはそれを達成する力があるとの期待を伝える行動は、達成志向型に当たる。",
+   "answer": true,
+   "explanation": "挑戦的な目標と高い成果への期待を組み合わせている。手順の明示を中心とする指示型と区別する。",
+   "ref": "OpenStax｜組織行動論 12.6",
+   "url": "https://openstax.org/books/organizational-behavior/pages/12-6-situational-contingency-approaches-to-leadership"
+  },
+  {
+   "id": "ai-113",
+   "number": 113,
+   "source": "AI予想",
+   "category": "集団とリーダーシップ",
+   "question": "パス・ゴール理論では、部下の不安に耳を傾け、困ったときに声をかけやすい雰囲気をつくることを、指示型リーダーシップと呼ぶ。",
+   "answer": false,
+   "explanation": "部下の気持ちや必要に応じた配慮は支援型。指示型では役割や遂行基準を明確にする。",
+   "ref": "OpenStax｜組織行動論 12.6",
+   "url": "https://openstax.org/books/organizational-behavior/pages/12-6-situational-contingency-approaches-to-leadership"
+  },
+  {
+   "id": "ai-114",
+   "number": 114,
+   "source": "AI予想",
+   "category": "集団とリーダーシップ",
+   "question": "目標達成時に与える報奨を事前に示し、業績と引き換えにその報奨を与えるという交換関係は、変革型リーダーシップを特徴づける中心的な仕組みである。",
+   "answer": false,
+   "explanation": "成果と報奨との交換に焦点を当てるのは取引型。変革型では目標や価値の捉え方を変える働きかけに着目する。",
+   "ref": "OpenStax｜組織行動論 12.8",
+   "url": "https://openstax.org/books/organizational-behavior/pages/12-8-transformational-visionary-and-charismatic-leadership"
+  },
+  {
+   "id": "ai-115",
+   "number": 115,
+   "source": "AI予想",
+   "category": "集団とリーダーシップ",
+   "question": "変革型リーダーシップでは、組織の将来像に意味を見いだせるよう働きかけ、メンバーが目先の個人的利益を超えた目標を持つことを促す。",
+   "answer": true,
+   "explanation": "共有できる方向性を示し、何のために働くのかという動機にも働きかける。",
+   "ref": "OpenStax｜組織行動論 12.8",
+   "url": "https://openstax.org/books/organizational-behavior/pages/12-8-transformational-visionary-and-charismatic-leadership"
+  },
+  {
+   "id": "ai-116",
+   "number": 116,
+   "source": "AI予想",
+   "category": "傾聴の基本",
+   "question": "異動を「せっかくの昇進なのに、仲間から離れるのが寂しい」と語る相談者に対して、昇進の価値を説く前に、その人にとって仲間と離れることがどのような体験かを理解しようとするのは、共感的理解に沿う。",
+   "answer": true,
+   "explanation": "出来事の一般的な評価よりも、本人の立場からその出来事がどう感じられるかをたどっている。",
+   "ref": "こころの耳｜傾聴とは",
+   "url": "https://kokoro.mhlw.go.jp/listen/listen001/"
+  },
+  {
+   "id": "ai-117",
+   "number": 117,
+   "source": "AI予想",
+   "category": "傾聴の基本",
+   "question": "ロジャーズの自己一致とは、面接を通じてカウンセラーの感じ方がクライエントの感じ方と一致し、両者が同じ結論に到達することである。",
+   "answer": false,
+   "explanation": "自己一致で問題になるのは聴き手自身の内側で感じていることと面接でのあり方。二人の意見の一致ではない。",
+   "ref": "こころの耳｜傾聴とは",
+   "url": "https://kokoro.mhlw.go.jp/listen/listen001/"
+  },
+  {
+   "id": "ai-118",
+   "number": 118,
+   "source": "AI予想",
+   "category": "傾聴の基本",
+   "question": "無条件の肯定的関心を示すには、相談者が同僚にとった行動についても、その人にとっては妥当な選択だったと積極的に評価して伝える必要がある。",
+   "answer": false,
+   "explanation": "本人を尊重し行動の背景に関心を寄せることと、行為を妥当と評価することは別である。",
+   "ref": "こころの耳｜傾聴とは",
+   "url": "https://kokoro.mhlw.go.jp/listen/listen001/"
+  },
+  {
+   "id": "ai-119",
+   "number": 119,
+   "source": "AI予想",
+   "category": "傾聴の基本",
+   "question": "「もういいんです」という言葉が納得を表すのか、諦めを表すのかがつかめないとき、聴き手がその曖昧さを認めて意味を確かめることは、自己一致の態度にかなう。",
+   "answer": true,
+   "explanation": "理解したふりをせず、自分が分からない点を自覚して本人に確かめている。",
+   "ref": "こころの耳｜傾聴とは",
+   "url": "https://kokoro.mhlw.go.jp/listen/listen001/"
+  },
+  {
+   "id": "ai-120",
+   "number": 120,
+   "source": "AI予想",
+   "category": "傾聴の基本",
+   "question": "来談者中心療法の積極的傾聴では、相談者の表現を別の言葉で伝え返すと指示的になるため、言い換えによる意味の明確化は避ける。",
+   "answer": false,
+   "explanation": "本人が表した意味を言い換えて確かめることも傾聴の一部。聴き手の解釈を押し付けることと区別する。",
+   "ref": "OpenStax｜心理学 16.2",
+   "url": "https://openstax.org/books/psychology-2e/pages/16-2-types-of-treatment"
+  },
+  {
+   "id": "ai-121",
+   "number": 121,
+   "source": "AI予想",
+   "category": "スーパービジョン",
+   "question": "日本産業カウンセラー協会の解説では、個人スーパービジョンの進め方を考えるうえで、受け手がどの程度学んできたか、どのような臨床経験を持つかが考慮される。",
+   "answer": true,
+   "explanation": "同じ事例でも、受け手の経験や現在の学習課題によって焦点やフィードバックは変わる。",
+   "ref": "日本産業カウンセラー協会｜スーパービジョンとは",
+   "url": "https://www.counselor.or.jp/Portals/0/resources/pdfs/2014supervision_panh.pdf#page=3"
+  },
+  {
+   "id": "ai-122",
+   "number": 122,
+   "source": "AI予想",
+   "category": "スーパービジョン",
+   "question": "個人スーパービジョンにおいて、相談者への苛立ちなど面接者自身に生じた感情は、ケースの客観的な検討を妨げるので、報告から除くのが原則である。",
+   "answer": false,
+   "explanation": "面接で自分が感じたことや迷いを率直に伝えることが、援助のあり方を検討する手掛かりになる。",
+   "ref": "日本産業カウンセラー協会｜スーパービジョンとは",
+   "url": "https://www.counselor.or.jp/Portals/0/resources/pdfs/2014supervision_panh.pdf#page=3"
+  },
+  {
+   "id": "ai-123",
+   "number": 123,
+   "source": "AI予想",
+   "category": "スーパービジョン",
+   "question": "グループ・スーパービジョンと事例検討会は、ともに複数人で事例を扱うことがあるため、参加人数や事例の提示という外形だけでは区別しにくい。",
+   "answer": true,
+   "explanation": "協会の整理では主眼に違いがある。受け手の成長を軸にするか、事例の理解を軸にするかに注目する。",
+   "ref": "日本産業カウンセラー協会｜スーパービジョンとは",
+   "url": "https://www.counselor.or.jp/Portals/0/resources/pdfs/2014supervision_panh.pdf#page=3"
+  },
+  {
+   "id": "ai-124",
+   "number": 124,
+   "source": "AI予想",
+   "category": "スーパービジョン",
+   "question": "協会の示す区分では、事例検討会は発表者の専門家としての成長を第一の目的とし、グループ・スーパービジョンはケースの理解を第一の目的とする。",
+   "answer": false,
+   "explanation": "主な目的が逆。事例検討会の中心はケース理解、グループ・スーパービジョンの中心は受け手の成長である。",
+   "ref": "日本産業カウンセラー協会｜スーパービジョンとは",
+   "url": "https://www.counselor.or.jp/Portals/0/resources/pdfs/2014supervision_panh.pdf#page=3"
+  },
+  {
+   "id": "ai-125",
+   "number": 125,
+   "source": "AI予想",
+   "category": "スーパービジョン",
+   "question": "事例を提出したカウンセラーがスーパーバイザーから助言を受ける場合、その事例を提出して指導を受ける側をスーパーバイジーという。",
+   "answer": true,
+   "explanation": "バイジーは指導を受ける人。提出された事例の相談者を指す用語ではない。",
+   "ref": "日本産業カウンセラー協会｜スーパービジョンとは",
+   "url": "https://www.counselor.or.jp/Portals/0/resources/pdfs/2014supervision_panh.pdf#page=3"
+  },
+  {
+   "id": "ai-126",
+   "number": 126,
+   "source": "AI予想",
+   "category": "カウンセリングの諸理論",
+   "question": "精神分析における自由連想では、面接者が提示した主題との関連性をクライエント自身が判断し、関連が薄いと思った内容を除いて話すよう求める。",
+   "answer": false,
+   "explanation": "一見無関係に思えることも含め、浮かんだ内容をできるだけ選別せずに話してもらう。",
+   "ref": "OpenStax｜心理学 16.2",
+   "url": "https://openstax.org/books/psychology-2e/pages/16-2-types-of-treatment"
+  },
+  {
+   "id": "ai-127",
+   "number": 127,
+   "source": "AI予想",
+   "category": "カウンセリングの諸理論",
+   "question": "かつて厳しかった父に向けていた感情が、面接者との関係において繰り返されていると理解することは、転移という概念の用い方に合致する。",
+   "answer": true,
+   "explanation": "過去の重要な他者との関係で生じた感情や期待が、面接者に向けられる現象に着目している。",
+   "ref": "OpenStax｜心理学 16.2",
+   "url": "https://openstax.org/books/psychology-2e/pages/16-2-types-of-treatment"
+  },
+  {
+   "id": "ai-128",
+   "number": 128,
+   "source": "AI予想",
+   "category": "カウンセリングの諸理論",
+   "question": "ウォルピの古典的な系統的脱感作法で、人前での発表に関する不安場面を本人とともに段階づけ、リラクセーションと組み合わせて扱うことは、技法の考え方に沿っている。",
+   "answer": true,
+   "explanation": "不安階層表を作り、低い段階から不安と両立しにくい反応を組み合わせていく。",
+   "ref": "OpenStax｜心理学 16.2",
+   "url": "https://openstax.org/books/psychology-2e/pages/16-2-types-of-treatment"
+  },
+  {
+   "id": "ai-129",
+   "number": 129,
+   "source": "AI予想",
+   "category": "カウンセリングの諸理論",
+   "question": "系統的脱感作法で作る不安階層表では、場面を並べる際の基準は、その場面に日常生活で遭遇する頻度である。",
+   "answer": false,
+   "explanation": "本人が各場面で感じる不安の強さで順序をつける。まれな場面が強い不安を引き起こすこともある。",
+   "ref": "OpenStax｜心理学 16.2",
+   "url": "https://openstax.org/books/psychology-2e/pages/16-2-types-of-treatment"
+  },
+  {
+   "id": "ai-130",
+   "number": 130,
+   "source": "AI予想",
+   "category": "カウンセリングの諸理論",
+   "question": "望ましい行動の直後にポイントを与え、後で本人の好む活動と交換できるようにするトークン・エコノミーは、古典的条件づけによる反応の消去を中心とする。",
+   "answer": false,
+   "explanation": "行動の結果としてトークンを与え、その行動を増やすオペラント条件づけの応用である。",
+   "ref": "OpenStax｜心理学 16.2",
+   "url": "https://openstax.org/books/psychology-2e/pages/16-2-types-of-treatment"
+  },
+  {
+   "id": "ai-131",
+   "number": 131,
+   "source": "AI予想",
+   "category": "カウンセリングの諸理論",
+   "question": "認知療法では、上司から報告書の修正を指示されたことと、「自分は職場で全く評価されていない」という受け止め方を区別して検討する。",
+   "answer": true,
+   "explanation": "出来事そのものと、そこに本人が与えた意味を分けることで、気分に関わる考えを吟味できる。",
+   "ref": "OpenStax｜心理学 16.2",
+   "url": "https://openstax.org/books/psychology-2e/pages/16-2-types-of-treatment"
+  },
+  {
+   "id": "ai-132",
+   "number": 132,
+   "source": "AI予想",
+   "category": "カウンセリングの諸理論",
+   "question": "エリスのABCモデルで、Aを会議で発言を否定されたこととした場合、Bにはその直後の落胆が、Cには「誰からも認められなければならない」という信念が入る。",
+   "answer": false,
+   "explanation": "Bが信念、Cが感情や行動などの結果。落胆と信念の位置が逆になっている。",
+   "ref": "OpenStax｜心理学 16.2",
+   "url": "https://openstax.org/books/psychology-2e/pages/16-2-types-of-treatment"
+  },
+  {
+   "id": "ai-133",
+   "number": 133,
+   "source": "AI予想",
+   "category": "カウンセリングの諸理論",
+   "question": "一度の商談の失敗を根拠に「これから先もどの顧客との商談もうまくいかない」と結論づけることは、過度の一般化の例と考えられる。",
+   "answer": true,
+   "explanation": "限られた一つの経験から、将来の幅広い場面にも成立する規則を導いている。",
+   "ref": "OpenStax｜心理学 16.2",
+   "url": "https://openstax.org/books/psychology-2e/pages/16-2-types-of-treatment"
+  },
+  {
+   "id": "ai-134",
+   "number": 134,
+   "source": "AI予想",
+   "category": "カウンセリングの諸理論",
+   "question": "「目標を99％達成しても、100％でなければ成果はゼロだ」という捉え方の中心は、他者の考えを根拠なく推測する読心である。",
+   "answer": false,
+   "explanation": "達成度の中間を認めず成功か失敗かで捉える二分法的思考が中心。相手の内心は推測していない。",
+   "ref": "OpenStax｜心理学 16.2",
+   "url": "https://openstax.org/books/psychology-2e/pages/16-2-types-of-treatment"
+  },
+  {
+   "id": "ai-135",
+   "number": 135,
+   "source": "AI予想",
+   "category": "カウンセリングの諸理論",
+   "question": "認知行動療法で、ある予測の妥当性を話し合うことに加え、実際に行動を変えたときにどのような結果になるかを検討することは、理論上矛盾しない。",
+   "answer": true,
+   "explanation": "思考と行動の両方に働きかける。行動を通して得た情報は、それまでの考えを見直す材料にもなる。",
+   "ref": "OpenStax｜心理学 16.2",
+   "url": "https://openstax.org/books/psychology-2e/pages/16-2-types-of-treatment"
+  },
+  {
+   "id": "ai-136",
+   "number": 136,
+   "source": "AI予想",
+   "category": "パーソナリティ心理学",
+   "question": "オールポートの特性論で、ある限られた状況でだけ現れる好みや態度は、生活の広い範囲を支配する主特性に分類される。",
+   "answer": false,
+   "explanation": "限定された場面に現れる傾向は二次的特性。主特性はその人の生活全般に浸透するような特性をいう。",
+   "ref": "OpenStax｜心理学 11.7",
+   "url": "https://openstax.org/books/psychology-2e/pages/11-7-trait-theorists"
+  },
+  {
+   "id": "ai-137",
+   "number": 137,
+   "source": "AI予想",
+   "category": "パーソナリティ心理学",
+   "question": "キャッテルの16PFにおける16という数は、対象者を互いに排他的な16種類の性格型のいずれかに分類するという意味ではない。",
+   "answer": true,
+   "explanation": "16は特性の次元の数。複数の次元それぞれにどの程度の傾向があるかを組み合わせて記述する。",
+   "ref": "OpenStax｜心理学 11.7",
+   "url": "https://openstax.org/books/psychology-2e/pages/11-7-trait-theorists"
+  },
+  {
+   "id": "ai-138",
+   "number": 138,
+   "source": "AI予想",
+   "category": "パーソナリティ心理学",
+   "question": "アイゼンクの外向性と神経症傾向の２次元を用いれば、人づきあいが活発である一方、不安も感じやすい人物を記述できる。",
+   "answer": true,
+   "explanation": "外向性の高さと神経症傾向の高さは別々に表せる。社交的であることは情緒の安定を意味しない。",
+   "ref": "OpenStax｜心理学 11.7",
+   "url": "https://openstax.org/books/psychology-2e/pages/11-7-trait-theorists"
+  },
+  {
+   "id": "ai-139",
+   "number": 139,
+   "source": "AI予想",
+   "category": "パーソナリティ心理学",
+   "question": "ビッグ・ファイブにおいて、締切を守り、計画的に準備し、課題を着実に進める傾向が直接対応するのは、協調性である。",
+   "answer": false,
+   "explanation": "自己統制や計画性に関わるのは誠実性。協調性は他者への思いやりや協力的な態度に関わる。",
+   "ref": "OpenStax｜心理学 11.7",
+   "url": "https://openstax.org/books/psychology-2e/pages/11-7-trait-theorists"
+  },
+  {
+   "id": "ai-140",
+   "number": 140,
+   "source": "AI予想",
+   "category": "パーソナリティ心理学",
+   "question": "ビッグ・ファイブでは、未知の発想や芸術に強い興味がありながら、大人数で交流する場面はあまり好まないという組合せも記述できる。",
+   "answer": true,
+   "explanation": "新しい経験への開放性と外向性を別の次元で扱うため、一方の高さは他方の高さを前提としない。",
+   "ref": "OpenStax｜心理学 11.7",
+   "url": "https://openstax.org/books/psychology-2e/pages/11-7-trait-theorists"
+  },
+  {
+   "id": "ai-141",
+   "number": 141,
+   "source": "AI予想",
+   "category": "パーソナリティ心理学",
+   "question": "ビッグ・ファイブの神経症傾向と外向性は、同一特性の逆の極を示すため、外向性が低くなるほど神経症傾向の得点が高くなるように採点する。",
+   "answer": false,
+   "explanation": "外向性の反対側は内向性。神経症傾向の反対側は情緒安定性で、別々の次元を構成する。",
+   "ref": "OpenStax｜心理学 11.7",
+   "url": "https://openstax.org/books/psychology-2e/pages/11-7-trait-theorists"
+  },
+  {
+   "id": "ai-142",
+   "number": 142,
+   "source": "AI予想",
+   "category": "心理アセスメント",
+   "question": "パーソナリティの質問紙検査で、採点手続が客観化されていることと、回答者の自己呈示の仕方が結果に影響し得ることは両立する。",
+   "answer": true,
+   "explanation": "採点者による違いを小さくしても、回答者がよく見られたいと考えて選ぶ回答までは統制できない。",
+   "ref": "OpenStax｜心理学 11.9",
+   "url": "https://openstax.org/books/psychology-2e/pages/11-9-personality-assessment"
+  },
+  {
+   "id": "ai-143",
+   "number": 143,
+   "source": "AI予想",
+   "category": "心理アセスメント",
+   "question": "MMPIの妥当性尺度は、検査結果から将来の職務成績をどの程度正しく予測できるかを、受検者ごとに示すための尺度である。",
+   "answer": false,
+   "explanation": "妥当性尺度は回答姿勢や回答パターンなどから結果を解釈できるかを検討する手掛かり。検査の予測的妥当性とは異なる。",
+   "ref": "OpenStax｜心理学 11.9",
+   "url": "https://openstax.org/books/psychology-2e/pages/11-9-personality-assessment"
+  },
+  {
+   "id": "ai-144",
+   "number": 144,
+   "source": "AI予想",
+   "category": "心理アセスメント",
+   "question": "主題統覚検査（TAT）は、左右対称のインクのしみが何に見えるかを尋ね、反応の内容や見え方を検討する検査である。",
+   "answer": false,
+   "explanation": "インクのしみを用いるのはロールシャッハ・テスト。TATでは絵を手掛かりに物語を作ってもらう。",
+   "ref": "OpenStax｜心理学 11.9",
+   "url": "https://openstax.org/books/psychology-2e/pages/11-9-personality-assessment"
+  },
+  {
+   "id": "ai-145",
+   "number": 145,
+   "source": "AI予想",
+   "category": "心理アセスメント",
+   "question": "文章完成法の中には、書きかけの文を刺激として示し、その続きを受検者自身の言葉で完成してもらうものがある。",
+   "answer": true,
+   "explanation": "ロッターの文章完成検査が一例。文章を使っていても、固定された選択肢から回答を選ぶ方式とは異なる。",
+   "ref": "OpenStax｜心理学 11.9",
+   "url": "https://openstax.org/books/psychology-2e/pages/11-9-personality-assessment"
+  },
+  {
+   "id": "ai-146",
+   "number": 146,
+   "source": "AI予想",
+   "category": "心理アセスメント",
+   "question": "同じ特性を測るために作った検査を、特性の変化が見込まれない期間に再実施して得点が安定していれば、それだけで目的の特性を測れていると判断できる。",
+   "answer": false,
+   "explanation": "繰り返したときの安定性は信頼性の証拠。目的とする特性を測れているかという妥当性には別の検討が要る。",
+   "ref": "OpenStax｜心理学 7.5",
+   "url": "https://openstax.org/books/psychology-2e/pages/7-5-measures-of-intelligence"
+  },
+  {
+   "id": "ai-147",
+   "number": 147,
+   "source": "AI予想",
+   "category": "心理アセスメント",
+   "question": "心理検査の標準化では、比較の基準となる資料を整えることに加え、検査の実施方法や採点の手続を統一することも重視される。",
+   "answer": true,
+   "explanation": "実施条件や採点方法が大きく違えば、同じ基準を当てはめて得点を比較することが難しくなる。",
+   "ref": "OpenStax｜心理学 7.5",
+   "url": "https://openstax.org/books/psychology-2e/pages/7-5-measures-of-intelligence"
+  },
+  {
+   "id": "ai-148",
+   "number": 148,
+   "source": "AI予想",
+   "category": "心理アセスメント",
+   "question": "平均100、標準偏差15の尺度で得点が115だった場合、平均より15パーセンタイル高いので、第65パーセンタイルに相当する。",
+   "answer": false,
+   "explanation": "115は平均より１標準偏差上。正規分布なら約第84パーセンタイルで、得点差は百分位の差と一致しない。",
+   "ref": "OpenStax｜心理学 7.5",
+   "url": "https://openstax.org/books/psychology-2e/pages/7-5-measures-of-intelligence"
+  },
+  {
+   "id": "ai-149",
+   "number": 149,
+   "source": "AI予想",
+   "category": "心理アセスメント",
+   "question": "平均100、標準偏差15で正規分布に従うと仮定した場合、得点が85以上115以下となる人は全体の約３分の２を占める。",
+   "answer": true,
+   "explanation": "平均から上下１標準偏差に収まる割合は約68％。得点区間の幅と人数の割合を区別する。",
+   "ref": "OpenStax｜心理学 7.5",
+   "url": "https://openstax.org/books/psychology-2e/pages/7-5-measures-of-intelligence"
+  },
+  {
+   "id": "ai-150",
+   "number": 150,
+   "source": "AI予想",
+   "category": "心理アセスメント",
+   "question": "平均100、標準偏差15の正規分布で、得点が130以上となる人の割合は、平均から上下２標準偏差の外側に位置する人の割合とほぼ同じ約５％である。",
+   "answer": false,
+   "explanation": "130以上は上側だけなので約2.3％。両側を合わせた約4.6％には70以下も含まれる。",
+   "ref": "OpenStax｜心理学 7.5",
+   "url": "https://openstax.org/books/psychology-2e/pages/7-5-measures-of-intelligence"
   }
  ]
 };
@@ -1377,7 +1927,7 @@ function record(q,i){
 }
 function detail(box,q){
  const p=document.createElement('p');p.textContent='正答 '+(q.answer?'○':'×')+'　'+(q.explanation||'解説未登録');box.append(p)
- if(ai(q)&&/^https:\/\/(www\.mhlw\.go\.jp|www\.counselor\.or\.jp|www\.onetcenter\.org|carigaku\.mhlw\.go\.jp|www\.no-harassment\.mhlw\.go\.jp|openstax\.org|hatarakikatakaikaku\.mhlw\.go\.jp)\//.test(q.url)){let a=document.createElement('a');a.href=q.url;a.textContent=q.ref;a.target='_blank';a.rel='noreferrer';box.append(a)}
+ if(ai(q)&&/^https:\/\/(www\.mhlw\.go\.jp|www\.counselor\.or\.jp|www\.onetcenter\.org|carigaku\.mhlw\.go\.jp|www\.no-harassment\.mhlw\.go\.jp|kokoro\.mhlw\.go\.jp|openstax\.org|hatarakikatakaikaku\.mhlw\.go\.jp)\//.test(q.url)){let a=document.createElement('a');a.href=q.url;a.textContent=q.ref;a.target='_blank';a.rel='noreferrer';box.append(a)}
 }
 function answer(v){
  if(ended||(!mock&&picks[pos]!==undefined))return

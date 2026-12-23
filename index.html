@@ -38,7 +38,7 @@ body{background:#f1f6f5;color:#183833}header{margin:10px 0 18px}header:before{co
 </head>
 <body>
 <main>
-<header><h1>産業カウンセラー Quiz</h1><span class="tag">v0.7.2</span></header>
+<header><h1>産業カウンセラー Quiz</h1><span class="tag">v0.7.3</span></header>
 
 <div id="storageStatus" class="small" role="status" style="margin:-10px 0 14px">保存領域を確認中…</div>
 <div id="sync" role="status" class="small"></div><section id="home" class="panel">
@@ -1894,7 +1894,7 @@ function limits(){
 el('batch').onchange=()=>{el('category').value='all';refresh()};el('category').onchange=el('mode').onchange=limits
 function begin(random,exam=false,retry=null){
  queue=retry||candidates();if(!queue.length)return
- if(exam&&(queue.length<150||!confirm('150問を90分で解きます。未回答は誤答扱いです。途中で閉じると模試は破棄されます。')))return
+ if(exam&&(queue.length<150||!confirm('150問を90分で解きます。未回答は０点で、学習履歴には残りません。途中で閉じると模試は破棄されます。')))return
  if(random){
  queue=queue.map(q=>({q,key:-Math.log(1-Math.random())/(el('mode').value==='priority'&&!exam?1+Math.min(5,h(q).wrongCount||0)+(h(q).unsure?2:0):1)})).sort((a,b)=>a.key-b.key).map(x=>x.q)
  }else if(!retry)queue.sort((a,b)=>(+a.number||Infinity)-(+b.number||Infinity))
@@ -1921,8 +1921,9 @@ function progress(){
  el('nav').replaceChildren(...queue.map((q,i)=>{const b=document.createElement('button');b.textContent=(i+1)+(picks[i]===undefined?'・':'');b.className=flags[i]?'flag':picks[i]===undefined?'empty':'';b.onclick=()=>{pos=i;render()};return b}))
 }
 function record(q,i){
+ if(typeof picks[i]!=='boolean')return
  const correct=picks[i]===q.answer,v=h(q),unsure=!!doubts[i]
- state.history[q.id]={count:(v.count||0)+1,wrongCount:(v.wrongCount||0)+Number(!correct),lastCorrect:correct,lastAnswer:picks[i]??null,everWrong:v.everWrong||!correct,answeredAt:new Date().toISOString(),unsure}
+ state.history[q.id]={count:(v.count||0)+1,wrongCount:(v.wrongCount||0)+Number(!correct),lastCorrect:correct,lastAnswer:picks[i],everWrong:v.everWrong||!correct,answeredAt:new Date().toISOString(),unsure}
  state.recent.push({id:q.id,correct});state.recent=state.recent.slice(-5000);session.push({q,correct,unsure,i});return correct
 }
 function detail(box,q){
@@ -1940,11 +1941,20 @@ function answer(v){
 }
 function finish(){
  if(ended)return
- ended=true;clearInterval(clock);if(mock){queue.forEach(record);save()}
- const wrong=session.filter(x=>!x.correct),n=session.length,c=n-wrong.length
- txt('resultCount',n);txt('resultCorrect',c);txt('resultRate',rate(c,n));txt('score',(mock?(c>=120?'80％到達':'80％未満')+' ・ 未回答 '+(n-picks.filter(x=>x!==undefined).length)+'問 ／ ':'')+'誤答 '+wrong.length+'問 ・ 自信なし '+session.filter(x=>x.unsure).length+'問')
+ ended=true;clearInterval(clock)
+ if(mock){
+  // 未回答を含む模試の採点と、実際の回答だけを蓄積する履歴を分ける。
+  picks.forEach((value,i)=>{if(typeof value==='boolean')record(queue[i],i)})
+  if(session.length)save()
+ }
+ const wrong=session.filter(x=>!x.correct),answered=session.length,c=answered-wrong.length
+ const total=mock?queue.length:answered
+ txt('resultCount',answered);txt('resultCorrect',c);txt('resultRate',rate(c,total))
+ const summary=mock?`得点 ${c}/${total}点 ・ ${c>=120?'80％到達':'80％未満'} ・ 未回答 ${total-answered}問 ／ `:''
+ txt('score',summary+'誤答 '+wrong.length+'問 ・ 自信なし '+session.filter(x=>x.unsure).length+'問')
  el('reviewWrong').disabled=!wrong.length
- el('reviewList').replaceChildren(...session.filter(x=>mock||!x.correct||x.unsure).map(({q,i,correct,unsure})=>{const d=document.createElement('details'),s=document.createElement('summary');s.textContent=(i+1)+'. '+label(q)+'　'+(picks[i]===undefined?'未回答':correct?'正解':'誤答')+(unsure?'／自信なし':'')+(flags[i]?'／見直し':'');d.append(s,document.createTextNode(q.question));detail(d,q);return d}))
+ const review=mock?queue.map((q,i)=>({q,i,correct:picks[i]===q.answer,unsure:typeof picks[i]==='boolean'&&doubts[i]})):session.filter(x=>!x.correct||x.unsure)
+ el('reviewList').replaceChildren(...review.map(({q,i,correct,unsure})=>{const d=document.createElement('details'),s=document.createElement('summary');s.textContent=(i+1)+'. '+label(q)+'　'+(picks[i]===undefined?'未回答':correct?'正解':'誤答')+(unsure?'／自信なし':'')+(flags[i]?'／見直し':'');d.append(s,document.createTextNode(q.question));detail(d,q);return d}))
  show('result');scrollTo(0,0)
 }
 el('flag').onchange=e=>{flags[pos]=e.target.checked;progress()};el('doubt').onchange=e=>doubts[pos]=e.target.checked
